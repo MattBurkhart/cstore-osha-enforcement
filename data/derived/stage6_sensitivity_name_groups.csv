@@ -1,0 +1,4 @@
+kind,name_pattern,records_in_scope,all_records_in_scope,inspections_used_by_stage_6,all_inspections_used_by_stage_6,records_under_excluded_code_447190,all_records_under_447190
+group,Truck stops and travel centers,199,3991,181,3581,102,599
+group,Dollar stores and pharmacies,51,3991,48,3581,0,599
+group,"Warehouses, distribution centers and corporate offices",10,3991,8,3581,0,599

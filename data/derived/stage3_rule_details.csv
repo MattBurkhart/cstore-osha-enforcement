@@ -1,0 +1,4 @@
+part_of_the_rule,grade,federal_inspections,all_federal_inspections
+"third digit 1, 2 or 3: a federal office in the source",Sourced,243086,243087
+"third digit other than 1, 2, 3 or 5: treated as federal",Judgment,1,243087
+"six-digit id, padded with a leading zero",Judgment,0,243087

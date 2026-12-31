@@ -1,0 +1,31 @@
+# Python 3.12. Every package is pinned, including the ones the four direct
+# requirements bring in, because the chart files are compared byte for byte
+# and their bytes depend on the numpy and pillow versions.
+
+# Direct requirements
+pandas==2.2.3
+matplotlib==3.9.4
+requests==2.32.3
+pytest==8.3.4
+
+# Brought in by the four above
+certifi==2026.11.20
+charset-normalizer==3.5.2
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+idna==3.20
+iniconfig==2.3.1
+kiwisolver==1.5.1
+numpy==2.2.6
+packaging==26.3
+pillow==13.0.0
+pluggy==1.7.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6
+urllib3==2.8.0
+
+# The SQL layer (sql/). It brings in nothing else.
+duckdb==2.0.1

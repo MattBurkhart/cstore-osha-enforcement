@@ -1,0 +1,3 @@
+program,inspections_with_a_citation,median_days,days_95th_percentile,longest_days,within_180_days_pct,within_210_days_pct
+federal,499,45,175,183,98.8,100.0
+state_plan,1728,39,159,260,99.3,99.8

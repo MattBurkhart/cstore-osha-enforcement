@@ -1,0 +1,3 @@
+program,inspections,with_a_citation,share_drawn,share_pct,interval_low_pct,interval_high_pct,passes_nchs_proportion_standard
+federal,894,494,True,55.3,52.0,58.5,True
+state_plan,2687,1699,True,63.2,61.4,65.0,True

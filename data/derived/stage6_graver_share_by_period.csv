@@ -1,0 +1,13 @@
+program,period,inspections,with_a_serious_willful_or_repeat_citation,share_drawn,share_pct,interval_low_pct,interval_high_pct,passes_nchs_proportion_standard,includes_provisional_year
+federal,FY2004-FY2007,119,56,True,47.1,38.3,56.0,True,False
+federal,FY2008-FY2011,112,69,True,61.6,52.4,70.1,True,False
+federal,FY2012-FY2015,176,85,True,48.3,41.0,55.6,True,False
+federal,FY2016-FY2019,166,65,True,39.2,32.1,46.7,True,False
+federal,FY2020-FY2023,200,50,True,25.0,19.5,31.4,True,False
+federal,FY2024-FY2026,121,38,True,31.4,23.8,40.1,True,True
+state_plan,FY2004-FY2007,492,127,True,25.8,22.1,29.9,True,False
+state_plan,FY2008-FY2011,469,124,True,26.4,22.7,30.6,True,False
+state_plan,FY2012-FY2015,443,130,True,29.3,25.3,33.7,True,False
+state_plan,FY2016-FY2019,466,144,True,30.9,26.9,35.2,True,False
+state_plan,FY2020-FY2023,478,137,True,28.7,24.8,32.9,True,False
+state_plan,FY2024-FY2026,339,92,True,27.1,22.7,32.1,True,True

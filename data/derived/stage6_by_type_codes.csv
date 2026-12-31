@@ -1,0 +1,145 @@
+program,period,insp_type,recorded_as,inspection_type,inspections,with_a_citation,share_drawn,share_pct,interval_low_pct,interval_high_pct,passes_nchs_proportion_standard,share_of_period_inspections_pct,includes_provisional_year
+federal,FY2004-FY2007,A,Accident,Fatality/Catastrophe,5,4,False,,,,False,4.2,False
+federal,FY2004-FY2007,B,Complaint,Complaints,79,50,True,63.3,52.3,73.1,True,66.4,False
+federal,FY2004-FY2007,C,Referral,Referrals,14,11,False,,,,False,11.8,False
+federal,FY2004-FY2007,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2004-FY2007,F,FollowUp,Other unprogrammed,7,2,False,,,,False,5.9,False
+federal,FY2004-FY2007,G,Unprog Rel,Other unprogrammed,6,3,False,,,,False,5.0,False
+federal,FY2004-FY2007,H,Planned,Programmed,6,5,False,,,,False,5.0,False
+federal,FY2004-FY2007,I,Prog Related,Programmed,2,2,False,,,,False,1.7,False
+federal,FY2004-FY2007,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2004-FY2007,K,Prog Other,Programmed,0,0,False,,,,False,0.0,False
+federal,FY2004-FY2007,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2004-FY2007,M,Fat/Cat,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+federal,FY2008-FY2011,A,Accident,Fatality/Catastrophe,7,5,False,,,,False,6.2,False
+federal,FY2008-FY2011,B,Complaint,Complaints,57,40,True,70.2,57.3,80.5,True,50.9,False
+federal,FY2008-FY2011,C,Referral,Referrals,10,8,False,,,,False,8.9,False
+federal,FY2008-FY2011,D,Monitoring,Other unprogrammed,1,0,False,,,,False,0.9,False
+federal,FY2008-FY2011,F,FollowUp,Other unprogrammed,7,3,False,,,,False,6.2,False
+federal,FY2008-FY2011,G,Unprog Rel,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2008-FY2011,H,Planned,Programmed,26,23,True,88.5,71.0,96.0,False,23.2,False
+federal,FY2008-FY2011,I,Prog Related,Programmed,1,1,False,,,,False,0.9,False
+federal,FY2008-FY2011,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2008-FY2011,K,Prog Other,Programmed,2,2,False,,,,False,1.8,False
+federal,FY2008-FY2011,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2008-FY2011,M,Fat/Cat,Fatality/Catastrophe,1,1,False,,,,False,0.9,False
+federal,FY2012-FY2015,A,Accident,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+federal,FY2012-FY2015,B,Complaint,Complaints,87,57,True,65.5,55.1,74.7,True,49.4,False
+federal,FY2012-FY2015,C,Referral,Referrals,31,19,True,61.3,43.8,76.3,False,17.6,False
+federal,FY2012-FY2015,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2012-FY2015,F,FollowUp,Other unprogrammed,15,1,False,,,,False,8.5,False
+federal,FY2012-FY2015,G,Unprog Rel,Other unprogrammed,5,3,False,,,,False,2.8,False
+federal,FY2012-FY2015,H,Planned,Programmed,23,15,True,65.2,44.9,81.2,False,13.1,False
+federal,FY2012-FY2015,I,Prog Related,Programmed,5,4,False,,,,False,2.8,False
+federal,FY2012-FY2015,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2012-FY2015,K,Prog Other,Programmed,0,0,False,,,,False,0.0,False
+federal,FY2012-FY2015,L,Other-L,Other unprogrammed,1,1,False,,,,False,0.6,False
+federal,FY2012-FY2015,M,Fat/Cat,Fatality/Catastrophe,9,3,False,,,,False,5.1,False
+federal,FY2016-FY2019,A,Accident,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+federal,FY2016-FY2019,B,Complaint,Complaints,71,38,True,53.5,42.0,64.6,True,42.8,False
+federal,FY2016-FY2019,C,Referral,Referrals,35,25,True,71.4,54.9,83.7,False,21.1,False
+federal,FY2016-FY2019,D,Monitoring,Other unprogrammed,6,0,False,,,,False,3.6,False
+federal,FY2016-FY2019,F,FollowUp,Other unprogrammed,11,1,False,,,,False,6.6,False
+federal,FY2016-FY2019,G,Unprog Rel,Other unprogrammed,2,2,False,,,,False,1.2,False
+federal,FY2016-FY2019,H,Planned,Programmed,17,12,False,,,,False,10.2,False
+federal,FY2016-FY2019,I,Prog Related,Programmed,0,0,False,,,,False,0.0,False
+federal,FY2016-FY2019,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2016-FY2019,K,Prog Other,Programmed,1,0,False,,,,False,0.6,False
+federal,FY2016-FY2019,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2016-FY2019,M,Fat/Cat,Fatality/Catastrophe,23,10,True,43.5,25.6,63.2,False,13.9,False
+federal,FY2020-FY2023,A,Accident,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+federal,FY2020-FY2023,B,Complaint,Complaints,94,42,True,44.7,35.0,54.7,True,47.0,False
+federal,FY2020-FY2023,C,Referral,Referrals,32,19,True,59.4,42.3,74.5,False,16.0,False
+federal,FY2020-FY2023,D,Monitoring,Other unprogrammed,10,1,False,,,,False,5.0,False
+federal,FY2020-FY2023,F,FollowUp,Other unprogrammed,12,4,False,,,,False,6.0,False
+federal,FY2020-FY2023,G,Unprog Rel,Other unprogrammed,2,1,False,,,,False,1.0,False
+federal,FY2020-FY2023,H,Planned,Programmed,17,8,False,,,,False,8.5,False
+federal,FY2020-FY2023,I,Prog Related,Programmed,1,1,False,,,,False,0.5,False
+federal,FY2020-FY2023,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2020-FY2023,K,Prog Other,Programmed,1,0,False,,,,False,0.5,False
+federal,FY2020-FY2023,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+federal,FY2020-FY2023,M,Fat/Cat,Fatality/Catastrophe,31,6,True,19.4,9.2,36.3,False,15.5,False
+federal,FY2024-FY2026,A,Accident,Fatality/Catastrophe,0,0,False,,,,False,0.0,True
+federal,FY2024-FY2026,B,Complaint,Complaints,66,30,True,45.5,34.0,57.4,True,54.5,True
+federal,FY2024-FY2026,C,Referral,Referrals,26,17,True,65.4,46.2,80.6,False,21.5,True
+federal,FY2024-FY2026,D,Monitoring,Other unprogrammed,3,1,False,,,,False,2.5,True
+federal,FY2024-FY2026,F,FollowUp,Other unprogrammed,6,3,False,,,,False,5.0,True
+federal,FY2024-FY2026,G,Unprog Rel,Other unprogrammed,2,0,False,,,,False,1.7,True
+federal,FY2024-FY2026,H,Planned,Programmed,4,1,False,,,,False,3.3,True
+federal,FY2024-FY2026,I,Prog Related,Programmed,2,0,False,,,,False,1.7,True
+federal,FY2024-FY2026,J,Unprog Other,Other unprogrammed,1,0,False,,,,False,0.8,True
+federal,FY2024-FY2026,K,Prog Other,Programmed,0,0,False,,,,False,0.0,True
+federal,FY2024-FY2026,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,True
+federal,FY2024-FY2026,M,Fat/Cat,Fatality/Catastrophe,11,9,False,,,,False,9.1,True
+state_plan,FY2004-FY2007,A,Accident,Fatality/Catastrophe,20,7,True,35.0,18.1,56.7,False,4.1,False
+state_plan,FY2004-FY2007,B,Complaint,Complaints,166,112,True,67.5,60.0,74.1,True,33.7,False
+state_plan,FY2004-FY2007,C,Referral,Referrals,39,24,True,61.5,45.9,75.1,False,7.9,False
+state_plan,FY2004-FY2007,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2004-FY2007,F,FollowUp,Other unprogrammed,26,3,True,11.5,4.0,29.0,False,5.3,False
+state_plan,FY2004-FY2007,G,Unprog Rel,Other unprogrammed,31,21,True,67.7,50.1,81.4,False,6.3,False
+state_plan,FY2004-FY2007,H,Planned,Programmed,204,144,True,70.6,64.0,76.4,True,41.5,False
+state_plan,FY2004-FY2007,I,Prog Related,Programmed,6,5,False,,,,False,1.2,False
+state_plan,FY2004-FY2007,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2004-FY2007,K,Prog Other,Programmed,0,0,False,,,,False,0.0,False
+state_plan,FY2004-FY2007,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2004-FY2007,M,Fat/Cat,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+state_plan,FY2008-FY2011,A,Accident,Fatality/Catastrophe,12,8,False,,,,False,2.6,False
+state_plan,FY2008-FY2011,B,Complaint,Complaints,171,106,True,62.0,54.5,68.9,True,36.5,False
+state_plan,FY2008-FY2011,C,Referral,Referrals,73,57,True,78.1,67.3,86.0,True,15.6,False
+state_plan,FY2008-FY2011,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2008-FY2011,F,FollowUp,Other unprogrammed,25,2,True,8.0,2.2,25.0,False,5.3,False
+state_plan,FY2008-FY2011,G,Unprog Rel,Other unprogrammed,3,1,False,,,,False,0.6,False
+state_plan,FY2008-FY2011,H,Planned,Programmed,182,152,True,83.5,77.4,88.2,True,38.8,False
+state_plan,FY2008-FY2011,I,Prog Related,Programmed,2,1,False,,,,False,0.4,False
+state_plan,FY2008-FY2011,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2008-FY2011,K,Prog Other,Programmed,1,1,False,,,,False,0.2,False
+state_plan,FY2008-FY2011,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2008-FY2011,M,Fat/Cat,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,A,Accident,Fatality/Catastrophe,18,12,False,,,,False,4.1,False
+state_plan,FY2012-FY2015,B,Complaint,Complaints,153,103,True,67.3,59.5,74.2,True,34.5,False
+state_plan,FY2012-FY2015,C,Referral,Referrals,68,45,True,66.2,54.3,76.3,True,15.3,False
+state_plan,FY2012-FY2015,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,F,FollowUp,Other unprogrammed,16,2,False,,,,False,3.6,False
+state_plan,FY2012-FY2015,G,Unprog Rel,Other unprogrammed,13,6,False,,,,False,2.9,False
+state_plan,FY2012-FY2015,H,Planned,Programmed,175,140,True,80.0,73.5,85.3,True,39.5,False
+state_plan,FY2012-FY2015,I,Prog Related,Programmed,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,K,Prog Other,Programmed,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,M,Fat/Cat,Fatality/Catastrophe,0,0,False,,,,False,0.0,False
+state_plan,FY2016-FY2019,A,Accident,Fatality/Catastrophe,19,14,False,,,,False,4.1,False
+state_plan,FY2016-FY2019,B,Complaint,Complaints,162,118,True,72.8,65.5,79.1,True,34.8,False
+state_plan,FY2016-FY2019,C,Referral,Referrals,63,37,True,58.7,46.4,70.0,True,13.5,False
+state_plan,FY2016-FY2019,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2016-FY2019,F,FollowUp,Other unprogrammed,18,1,False,,,,False,3.9,False
+state_plan,FY2016-FY2019,G,Unprog Rel,Other unprogrammed,9,4,False,,,,False,1.9,False
+state_plan,FY2016-FY2019,H,Planned,Programmed,176,96,True,54.5,47.2,61.7,True,37.8,False
+state_plan,FY2016-FY2019,I,Prog Related,Programmed,9,3,False,,,,False,1.9,False
+state_plan,FY2016-FY2019,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2016-FY2019,K,Prog Other,Programmed,0,0,False,,,,False,0.0,False
+state_plan,FY2016-FY2019,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2016-FY2019,M,Fat/Cat,Fatality/Catastrophe,10,5,False,,,,False,2.1,False
+state_plan,FY2020-FY2023,A,Accident,Fatality/Catastrophe,18,16,False,,,,False,3.8,False
+state_plan,FY2020-FY2023,B,Complaint,Complaints,230,131,True,57.0,50.5,63.2,True,48.1,False
+state_plan,FY2020-FY2023,C,Referral,Referrals,100,56,True,56.0,46.2,65.3,True,20.9,False
+state_plan,FY2020-FY2023,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2020-FY2023,F,FollowUp,Other unprogrammed,12,3,False,,,,False,2.5,False
+state_plan,FY2020-FY2023,G,Unprog Rel,Other unprogrammed,5,3,False,,,,False,1.0,False
+state_plan,FY2020-FY2023,H,Planned,Programmed,81,48,True,59.3,48.4,69.3,True,16.9,False
+state_plan,FY2020-FY2023,I,Prog Related,Programmed,3,1,False,,,,False,0.6,False
+state_plan,FY2020-FY2023,J,Unprog Other,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2020-FY2023,K,Prog Other,Programmed,2,2,False,,,,False,0.4,False
+state_plan,FY2020-FY2023,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,False
+state_plan,FY2020-FY2023,M,Fat/Cat,Fatality/Catastrophe,27,10,True,37.0,21.5,55.8,False,5.6,False
+state_plan,FY2024-FY2026,A,Accident,Fatality/Catastrophe,20,14,True,70.0,48.1,85.5,False,5.9,True
+state_plan,FY2024-FY2026,B,Complaint,Complaints,195,109,True,55.9,48.9,62.7,True,57.5,True
+state_plan,FY2024-FY2026,C,Referral,Referrals,51,37,True,72.5,59.1,82.9,True,15.0,True
+state_plan,FY2024-FY2026,D,Monitoring,Other unprogrammed,0,0,False,,,,False,0.0,True
+state_plan,FY2024-FY2026,F,FollowUp,Other unprogrammed,11,2,False,,,,False,3.2,True
+state_plan,FY2024-FY2026,G,Unprog Rel,Other unprogrammed,5,2,False,,,,False,1.5,True
+state_plan,FY2024-FY2026,H,Planned,Programmed,40,26,True,65.0,49.5,77.9,False,11.8,True
+state_plan,FY2024-FY2026,I,Prog Related,Programmed,1,1,False,,,,False,0.3,True
+state_plan,FY2024-FY2026,J,Unprog Other,Other unprogrammed,1,1,False,,,,False,0.3,True
+state_plan,FY2024-FY2026,K,Prog Other,Programmed,1,0,False,,,,False,0.3,True
+state_plan,FY2024-FY2026,L,Other-L,Other unprogrammed,0,0,False,,,,False,0.0,True
+state_plan,FY2024-FY2026,M,Fat/Cat,Fatality/Catastrophe,14,7,False,,,,False,4.1,True

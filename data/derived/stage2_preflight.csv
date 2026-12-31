@@ -1,0 +1,9 @@
+check,expected,found,passed
+Window pulled without an office filter,rows,1504,True
+"Federal by the rule, counted here",rows,748,True
+Server filter returned every federal row,748 of 748,748 of 748,True
+Server filter returned no federal row that the unfiltered pull lacks,0,0,True
+Server filter returned no State Plan row,0 (a few six-digit ids allowed),0,True
+No repeated activity_nr across pages,0,0,True
+"Key-based paging at 200 rows a page: full pages, one short page, then an empty request past the end",several pages ending in 0,200 + 200 + 200 + 148 + 0,True
+Violation lookup for 120 inspections in one request,only those inspections,234 rows for 79 inspections,True

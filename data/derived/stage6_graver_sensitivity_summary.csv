@@ -1,0 +1,5 @@
+program,comparison,published_difference_points,checks_run,checks_with_a_difference,checks_where_the_fall_holds,fall_holds_in_every_check,smallest_fall_points,largest_fall_points,checks_where_it_does_not_hold
+federal,block before the last,-22.1,14,14,12,False,-15.6,-23.3,4a 5a
+federal,last block,-15.7,14,14,11,False,-10.3,-21.0,3 4a 5a
+state_plan,block before the last,2.8,14,14,0,False,14.3,-3.2,0 1 2 3 4a 4b 4c 4d 5a 5b 6a 6b 6c 6d
+state_plan,last block,1.3,14,14,0,False,11.9,-5.0,0 1 2 3 4a 4b 4c 4d 5a 5b 6a 6b 6c 6d

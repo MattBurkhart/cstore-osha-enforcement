@@ -1,0 +1,37 @@
+# Rebuilds everything from the committed cache on a second machine and compares
+# every output with docs/output_hashes.csv. No API key, no secrets, no pull from
+# the Department of Labor: `make verify` reads the cache only. The one use of the
+# network is installing the pinned requirements.
+#
+# Each action is pinned to a full commit hash; the release it belongs to is in
+# the comment beside it.
+name: verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild from the cache and compare every output with the committed hashes
+        run: make verify PYTHON=python

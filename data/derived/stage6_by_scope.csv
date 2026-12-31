@@ -1,0 +1,37 @@
+program,period,inspection_scope,inspections,with_a_citation,share_drawn,share_pct,interval_low_pct,interval_high_pct,passes_nchs_proportion_standard,share_of_period_inspections_pct,includes_provisional_year
+federal,FY2004-FY2007,Complete,13,10,False,,,,False,10.9,False
+federal,FY2004-FY2007,Partial,106,67,True,63.2,53.7,71.8,True,89.1,False
+federal,FY2004-FY2007,Records only,0,0,False,,,,False,0.0,False
+federal,FY2008-FY2011,Complete,10,9,False,,,,False,8.9,False
+federal,FY2008-FY2011,Partial,101,73,True,72.3,62.9,80.1,True,90.2,False
+federal,FY2008-FY2011,Records only,1,1,False,,,,False,0.9,False
+federal,FY2012-FY2015,Complete,26,17,True,65.4,46.2,80.6,False,14.8,False
+federal,FY2012-FY2015,Partial,149,85,True,57.0,49.0,64.7,True,84.7,False
+federal,FY2012-FY2015,Records only,1,1,False,,,,False,0.6,False
+federal,FY2016-FY2019,Complete,22,11,True,50.0,30.7,69.3,False,13.3,False
+federal,FY2016-FY2019,Partial,144,77,True,53.5,45.3,61.4,True,86.7,False
+federal,FY2016-FY2019,Records only,0,0,False,,,,False,0.0,False
+federal,FY2020-FY2023,Complete,25,9,True,36.0,20.2,55.5,False,12.5,False
+federal,FY2020-FY2023,Partial,175,73,True,41.7,34.7,49.1,True,87.5,False
+federal,FY2020-FY2023,Records only,0,0,False,,,,False,0.0,False
+federal,FY2024-FY2026,Complete,14,9,False,,,,False,11.6,True
+federal,FY2024-FY2026,Partial,107,52,True,48.6,39.3,58.0,True,88.4,True
+federal,FY2024-FY2026,Records only,0,0,False,,,,False,0.0,True
+state_plan,FY2004-FY2007,Complete,239,173,True,72.4,66.4,77.7,True,48.6,False
+state_plan,FY2004-FY2007,Partial,251,143,True,57.0,50.8,62.9,True,51.0,False
+state_plan,FY2004-FY2007,Records only,2,0,False,,,,False,0.4,False
+state_plan,FY2008-FY2011,Complete,194,162,True,83.5,77.6,88.1,True,41.4,False
+state_plan,FY2008-FY2011,Partial,275,166,True,60.4,54.5,66.0,True,58.6,False
+state_plan,FY2008-FY2011,Records only,0,0,False,,,,False,0.0,False
+state_plan,FY2012-FY2015,Complete,188,154,True,81.9,75.8,86.8,True,42.4,False
+state_plan,FY2012-FY2015,Partial,254,154,True,60.6,54.5,66.4,True,57.3,False
+state_plan,FY2012-FY2015,Records only,1,0,False,,,,False,0.2,False
+state_plan,FY2016-FY2019,Complete,179,97,True,54.2,46.9,61.3,True,38.4,False
+state_plan,FY2016-FY2019,Partial,287,181,True,63.1,57.3,68.4,True,61.6,False
+state_plan,FY2016-FY2019,Records only,0,0,False,,,,False,0.0,False
+state_plan,FY2020-FY2023,Complete,79,56,True,70.9,60.1,79.7,True,16.5,False
+state_plan,FY2020-FY2023,Partial,395,214,True,54.2,49.2,59.0,True,82.6,False
+state_plan,FY2020-FY2023,Records only,4,0,False,,,,False,0.8,False
+state_plan,FY2024-FY2026,Complete,41,24,True,58.5,43.4,72.2,False,12.1,True
+state_plan,FY2024-FY2026,Partial,296,174,True,58.8,53.1,64.2,True,87.3,True
+state_plan,FY2024-FY2026,Records only,2,1,False,,,,False,0.6,True

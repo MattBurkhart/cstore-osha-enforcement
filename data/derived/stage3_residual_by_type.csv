@@ -1,0 +1,13 @@
+fiscal_year,category,published,computed,difference_rows,difference_pct
+2018,Programmed,13956,14028,72,0.52
+2018,Fatality/Catastrophe,941,942,1,0.11
+2018,Complaints,7489,7530,41,0.55
+2018,Referrals,6463,6494,31,0.48
+2018,Other unprogrammed,3174,3263,89,2.8
+2018,Total,32023,32257,234,0.73
+2023,Programmed,15844,15841,-3,-0.02
+2023,Fatality/Catastrophe,952,949,-3,-0.32
+2023,Complaints,8221,8222,1,0.01
+2023,Referrals,6419,6424,5,0.08
+2023,Other unprogrammed,2785,2788,3,0.11
+2023,Total,34221,34224,3,0.01

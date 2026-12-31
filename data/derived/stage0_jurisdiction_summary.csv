@@ -1,0 +1,10 @@
+plan_status,employer,federal_rows,state_plan_rows
+Federal OSHA state,federal agency,22,0
+Federal OSHA state,private,2632,4
+Federal OSHA state,state or local government,1,0
+"State Plan, all sectors",federal agency,91,0
+"State Plan, all sectors",private,101,5088
+"State Plan, all sectors",state or local government,0,430
+"State Plan, government workers only",federal agency,3,0
+"State Plan, government workers only",private,1265,1
+"State Plan, government workers only",state or local government,0,362

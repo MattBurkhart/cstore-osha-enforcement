@@ -1,0 +1,109 @@
+plan_status,site_state,employer,federal_rows,state_plan_rows
+Federal OSHA state,AL,private,120,0
+Federal OSHA state,AR,federal agency,1,0
+Federal OSHA state,AR,private,10,0
+Federal OSHA state,CO,federal agency,3,0
+Federal OSHA state,CO,private,104,0
+Federal OSHA state,DC,private,25,0
+Federal OSHA state,DE,private,19,0
+Federal OSHA state,FL,federal agency,3,0
+Federal OSHA state,FL,private,348,0
+Federal OSHA state,GA,federal agency,2,0
+Federal OSHA state,GA,private,211,0
+Federal OSHA state,GU,private,20,0
+Federal OSHA state,ID,federal agency,5,0
+Federal OSHA state,ID,private,50,0
+Federal OSHA state,KS,private,91,0
+Federal OSHA state,LA,federal agency,1,0
+Federal OSHA state,LA,private,17,0
+Federal OSHA state,MO,private,86,0
+Federal OSHA state,MS,private,13,0
+Federal OSHA state,MT,private,51,0
+Federal OSHA state,ND,private,15,0
+Federal OSHA state,NE,federal agency,1,0
+Federal OSHA state,NE,private,54,0
+Federal OSHA state,NH,private,61,0
+Federal OSHA state,OH,federal agency,1,0
+Federal OSHA state,OH,private,247,2
+Federal OSHA state,OK,federal agency,2,0
+Federal OSHA state,OK,private,28,0
+Federal OSHA state,PA,private,398,0
+Federal OSHA state,RI,federal agency,1,0
+Federal OSHA state,RI,private,46,0
+Federal OSHA state,SD,federal agency,1,0
+Federal OSHA state,SD,private,23,0
+Federal OSHA state,TX,federal agency,1,0
+Federal OSHA state,TX,private,375,0
+Federal OSHA state,TX,state or local government,1,0
+Federal OSHA state,UK,private,0,2
+Federal OSHA state,WI,private,174,0
+Federal OSHA state,WV,private,46,0
+"State Plan, all sectors",AK,private,3,40
+"State Plan, all sectors",AK,state or local government,0,5
+"State Plan, all sectors",AZ,federal agency,2,0
+"State Plan, all sectors",AZ,private,10,53
+"State Plan, all sectors",AZ,state or local government,0,2
+"State Plan, all sectors",CA,federal agency,19,0
+"State Plan, all sectors",CA,private,29,1235
+"State Plan, all sectors",CA,state or local government,0,106
+"State Plan, all sectors",HI,federal agency,1,0
+"State Plan, all sectors",HI,private,0,29
+"State Plan, all sectors",HI,state or local government,0,2
+"State Plan, all sectors",IA,private,1,49
+"State Plan, all sectors",IN,federal agency,1,0
+"State Plan, all sectors",IN,private,1,126
+"State Plan, all sectors",IN,state or local government,0,2
+"State Plan, all sectors",KY,private,0,136
+"State Plan, all sectors",KY,state or local government,0,6
+"State Plan, all sectors",MD,private,0,133
+"State Plan, all sectors",MD,state or local government,0,28
+"State Plan, all sectors",MI,federal agency,1,0
+"State Plan, all sectors",MI,private,2,521
+"State Plan, all sectors",MI,state or local government,0,11
+"State Plan, all sectors",MN,private,0,279
+"State Plan, all sectors",MN,state or local government,0,27
+"State Plan, all sectors",NC,federal agency,18,0
+"State Plan, all sectors",NC,private,11,480
+"State Plan, all sectors",NC,state or local government,0,17
+"State Plan, all sectors",NM,private,0,36
+"State Plan, all sectors",NV,federal agency,7,0
+"State Plan, all sectors",NV,private,7,119
+"State Plan, all sectors",NV,state or local government,0,7
+"State Plan, all sectors",OR,private,6,436
+"State Plan, all sectors",OR,state or local government,0,9
+"State Plan, all sectors",PR,federal agency,3,0
+"State Plan, all sectors",PR,private,9,157
+"State Plan, all sectors",PR,state or local government,0,51
+"State Plan, all sectors",SC,private,0,81
+"State Plan, all sectors",SC,state or local government,0,10
+"State Plan, all sectors",TN,federal agency,1,0
+"State Plan, all sectors",TN,private,0,155
+"State Plan, all sectors",TN,state or local government,0,87
+"State Plan, all sectors",UT,private,0,92
+"State Plan, all sectors",UT,state or local government,0,9
+"State Plan, all sectors",VA,federal agency,1,0
+"State Plan, all sectors",VA,private,10,232
+"State Plan, all sectors",VA,state or local government,0,22
+"State Plan, all sectors",VT,private,0,34
+"State Plan, all sectors",VT,state or local government,0,4
+"State Plan, all sectors",WA,federal agency,37,0
+"State Plan, all sectors",WA,private,12,645
+"State Plan, all sectors",WA,state or local government,0,24
+"State Plan, all sectors",WY,private,0,20
+"State Plan, all sectors",WY,state or local government,0,1
+"State Plan, government workers only",CT,private,82,1
+"State Plan, government workers only",CT,state or local government,0,41
+"State Plan, government workers only",IL,federal agency,1,0
+"State Plan, government workers only",IL,private,326,0
+"State Plan, government workers only",IL,state or local government,0,57
+"State Plan, government workers only",MA,private,203,0
+"State Plan, government workers only",MA,state or local government,0,38
+"State Plan, government workers only",ME,private,37,0
+"State Plan, government workers only",ME,state or local government,0,1
+"State Plan, government workers only",NJ,private,364,0
+"State Plan, government workers only",NJ,state or local government,0,91
+"State Plan, government workers only",NY,federal agency,2,0
+"State Plan, government workers only",NY,private,245,0
+"State Plan, government workers only",NY,state or local government,0,133
+"State Plan, government workers only",VI,private,8,0
+"State Plan, government workers only",VI,state or local government,0,1

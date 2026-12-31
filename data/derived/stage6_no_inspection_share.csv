@@ -1,0 +1,13 @@
+program,period,records,no_inspection_records,no_inspection_pct
+federal,FY2004-FY2007,142,23,16.2
+federal,FY2008-FY2011,148,36,24.3
+federal,FY2012-FY2015,195,19,9.7
+federal,FY2016-FY2019,178,12,6.7
+federal,FY2020-FY2023,210,10,4.8
+federal,FY2024-FY2026,131,10,7.6
+state_plan,FY2004-FY2007,564,72,12.8
+state_plan,FY2008-FY2011,500,31,6.2
+state_plan,FY2012-FY2015,477,34,7.1
+state_plan,FY2016-FY2019,491,25,5.1
+state_plan,FY2020-FY2023,515,37,7.2
+state_plan,FY2024-FY2026,360,21,5.8

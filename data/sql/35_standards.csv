@@ -1,0 +1,21 @@
+program,rank,section,title,citations,inspections
+federal,1,1910.1200,Hazard Communication,226,109
+federal,2,1910.303,General [electrical],142,107
+federal,3,1910.305,"Wiring methods, components, and equipment for general use",91,65
+federal,4,1910.132,General requirements [personal protective equipment],88,64
+federal,5,1910.157,Portable fire extinguishers,80,52
+federal,6,1910.37,"Maintenance, safeguards, and operational features for exit routes",73,64
+federal,7,1910.22,General requirements [walking-working surfaces],60,53
+federal,8,1910.36,Design and construction requirements for exit routes,57,51
+federal,9,1904.39,"Reporting fatalities, hospitalizations, amputations, and losses of an eye",51,51
+federal,10,1910.146,Permit-required confined spaces,38,10
+state_plan,1,1910.1200,Hazard Communication,551,278
+state_plan,2,1910.305,"Wiring methods, components, and equipment for general use",356,226
+state_plan,3,1910.303,General [electrical],238,191
+state_plan,4,1910.157,Portable fire extinguishers,175,110
+state_plan,5,1910.132,General requirements [personal protective equipment],126,93
+state_plan,6,1910.37,"Maintenance, safeguards, and operational features for exit routes",95,80
+state_plan,7,1910.1030,Bloodborne pathogens,83,20
+state_plan,8,1910.22,General requirements [walking-working surfaces],81,73
+state_plan,9,1910.304,Wiring design and protection,75,69
+state_plan,10,1910.36,Design and construction requirements for exit routes,49,45

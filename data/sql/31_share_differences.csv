@@ -1,0 +1,9 @@
+program,from_period,from_period_is,to_period,inspections_from,with_a_citation_from,share_from_pct,inspections_to,with_a_citation_to,share_to_pct,difference_drawn,difference_points,interval_low_points,interval_high_points,interval_excludes_zero,the_two_periods_intervals_overlap,includes_provisional_year
+federal,FY2004-FY2007,first period,FY2020-FY2023,119,77,64.7,200,82,41.0,True,-23.7,-34.1,-12.4,True,False,False
+federal,FY2004-FY2007,first period,FY2024-FY2026,119,77,64.7,121,61,50.4,True,-14.3,-26.2,-1.8,True,True,True
+federal,FY2008-FY2011,peak,FY2020-FY2023,112,83,74.1,200,82,41.0,True,-33.1,-42.9,-21.9,True,False,False
+federal,FY2008-FY2011,peak,FY2024-FY2026,112,83,74.1,121,61,50.4,True,-23.7,-35.1,-11.3,True,False,True
+state_plan,FY2004-FY2007,first period,FY2020-FY2023,492,316,64.2,478,270,56.5,True,-7.7,-13.8,-1.6,True,True,False
+state_plan,FY2004-FY2007,first period,FY2024-FY2026,492,316,64.2,339,199,58.7,True,-5.5,-12.2,1.2,False,True,True
+state_plan,FY2008-FY2011,peak,FY2020-FY2023,469,328,69.9,478,270,56.5,True,-13.5,-19.4,-7.3,True,False,False
+state_plan,FY2008-FY2011,peak,FY2024-FY2026,469,328,69.9,339,199,58.7,True,-11.2,-17.9,-4.6,True,False,True

@@ -1,0 +1,10 @@
+program,type,citations,inspections,share_of_citations_pct
+federal,Serious,937,346,67.6
+federal,Other-than-serious,416,246,30.0
+federal,Repeat,23,17,1.7
+federal,Willful,10,6,0.7
+state_plan,Serious,1852,739,34.9
+state_plan,Other-than-serious,3412,1396,64.2
+state_plan,Repeat,41,24,0.8
+state_plan,Willful,5,1,0.1
+state_plan,Unclassified,1,1,0.0

@@ -1,0 +1,9 @@
+fiscal_year,published,computed,difference_rows,difference_pct,within_tolerance,no_inspection_rows,all_federal_rows,all_rows_difference_rows,all_rows_difference_pct,published_elsewhere,difference_from_elsewhere_rows
+2018,32023,32257,234,0.73,True,3349,35606,3583,11.19,,
+2019,33393,33597,204,0.61,True,3311,36908,3515,10.53,,
+2020,21710,21860,150,0.69,True,2207,24067,2357,10.86,,
+2021,24333,24421,88,0.36,True,1819,26240,1907,7.84,,
+2022,31820,31827,7,0.02,True,2093,33920,2100,6.6,,
+2023,34221,34224,3,0.01,True,2574,36798,2577,7.53,,
+2024,34625,34626,1,0.0,True,3562,38188,3563,10.29,34696,-70
+2025,30273,30275,2,0.01,True,3288,33563,3290,10.87,,

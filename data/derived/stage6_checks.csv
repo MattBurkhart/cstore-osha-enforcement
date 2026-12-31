@@ -1,0 +1,10 @@
+item,value
+inspections_that_took_place,3657
+too_recent_left_out,76
+inspections_used,3581
+inspections_with_a_citation,2193
+citations_not_deleted,6803
+citations_on_inspections_used,6697
+deleted_citations_excluded,213
+too_recent_cutoff,2026-04-26
+data_pulled,2026-11-22
