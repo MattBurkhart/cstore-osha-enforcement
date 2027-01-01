@@ -1,0 +1,2 @@
+# GitHub leaves SQL out of a repository's language bar unless it is asked to count it.
+*.sql linguist-detectable
