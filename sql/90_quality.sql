@@ -22,7 +22,7 @@ FROM raw_citations ANTI JOIN raw_inspections USING (activity_nr)
 
 UNION ALL       -- if the mark were missing from the file, deleted citations would be counted
 SELECT 'no citation is marked deleted', count(*), NULL
-FROM (SELECT count(*) FILTER (delete_flag = 'X') AS marked FROM raw_citations)
+FROM (SELECT count(*) FILTER (WHERE delete_flag = 'X') AS marked FROM raw_citations)
 WHERE marked = 0
 
 UNION ALL

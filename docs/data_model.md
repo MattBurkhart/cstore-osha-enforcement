@@ -122,4 +122,4 @@ The SQL gives each change in the median wait. Its 95% range, and whether the cha
 Python only, in `stage7_wait_cuts.csv`.
 
 **Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks, the
-second measure, and the ranges and the fourteen ways of the wait are in Python only.
+second measure, and the ranges, the fourteen ways and the counts by length of the wait are in Python only.

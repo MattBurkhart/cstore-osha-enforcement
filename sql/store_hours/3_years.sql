@@ -2,10 +2,10 @@
 SELECT
   period,
   median(days)
-    FILTER (program = 'federal')
+    FILTER (WHERE program = 'federal')
     AS federal,
   median(days)
-    FILTER (program = 'state_plan')
+    FILTER (WHERE program = 'state_plan')
     AS state_plans
 FROM waits
 JOIN dim_year USING (fiscal_year)

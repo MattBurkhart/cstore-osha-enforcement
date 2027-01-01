@@ -20,7 +20,7 @@ WITH by_state AS (
 SELECT
     program,
     count(*)                                                       AS states,
-    count(*) FILTER (inspections >= fewest_inspections_for_a_share) AS states_with_a_rate,
+    count(*) FILTER (WHERE inspections >= fewest_inspections_for_a_share) AS states_with_a_rate,
     sum(inspections)                                               AS inspections,
     sum(establishment_years)                                       AS establishment_years,
     round(1000 * sum(inspections) / sum(establishment_years), 2)   AS rate_per_1000_establishment_years

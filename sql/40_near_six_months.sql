@@ -6,8 +6,8 @@
 SELECT
     program,
     count(*)                                   AS cited_inspections,
-    count(*) FILTER (days BETWEEN 149 AND 166) AS first_citations_in_days_149_to_166,
-    count(*) FILTER (days BETWEEN 167 AND 184) AS first_citations_in_days_167_to_184
+    count(*) FILTER (WHERE days BETWEEN 149 AND 166) AS first_citations_in_days_149_to_166,
+    count(*) FILTER (WHERE days BETWEEN 167 AND 184) AS first_citations_in_days_167_to_184
 FROM waits
 GROUP BY program
 ORDER BY program;

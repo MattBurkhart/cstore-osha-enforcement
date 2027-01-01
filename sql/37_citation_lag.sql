@@ -16,8 +16,8 @@ SELECT
     floor(median(days))::INTEGER                 AS median_days,
     floor(quantile_cont(days, 0.95))::INTEGER    AS days_95th_percentile,
     max(days)                                    AS longest_days,
-    round(100 * count(*) FILTER (days <= 180) / count(*), 1) AS within_180_days_pct,
-    round(100 * count(*) FILTER (days <= 210) / count(*), 1) AS within_210_days_pct
+    round(100 * count(*) FILTER (WHERE days <= 180) / count(*), 1) AS within_180_days_pct,
+    round(100 * count(*) FILTER (WHERE days <= 210) / count(*), 1) AS within_210_days_pct
 FROM first_citation
 GROUP BY program
 ORDER BY program;

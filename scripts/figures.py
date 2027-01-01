@@ -559,6 +559,20 @@ def collect() -> list[tuple[str, str, str, str, str, str]]:
                 f"{row['too_recent_from']}; median wait without them (cited inspections)",
             f"{row['too_recent']}; {row['median_wait_days_without_them']:g} days "
             f"({row['cited_inspections_without_them']})", "Derived", script, "stage7_wait_last_period.csv")
+    early, late = f"within_{stage7.EARLY_DAYS}_days", f"after_day_{stage7.LATE_DAYS}"
+    for _, row in table("stage7_wait_by_length.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['period']}"
+                f"{' (provisional)' if row['includes_provisional_year'] else ''}: all inspections; first cited "
+                f"{early.replace('_', ' ')}; first cited {late.replace('_', ' ')}",
+            f"{row['inspections']}; {row[f'first_cited_{early}']} ({row[f'first_cited_{early}_pct']:.1f}%); "
+            f"{row[f'first_cited_{late}']} ({row[f'first_cited_{late}_pct']:.1f}%)", "Derived", script,
+            "stage7_wait_by_length.csv")
+    for _, row in table("stage7_wait_range_by_office.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, every cited inspection: 95% range of the change, {row['recent_period']} "
+                f"against {row['first_period']}, drawn by inspection; drawn by office (offices)",
+            f"{row['range_low_days']:+.1f} to {row['range_high_days']:+.1f} days; "
+            f"{row['range_by_office_low_days']:+.1f} to {row['range_by_office_high_days']:+.1f} days "
+            f"({row['offices']})", "Derived", script, "stage7_wait_range_by_office.csv")
     for _, row in table("stage7_wait_cuts.csv").iterrows():
         add(s7, f"{LABEL[row['program']]}, {row['cut']}: change in the median wait, {row['recent_period']} against "
                 f"{row['first_period']} (95% range)", change(row), "Derived", script, "stage7_wait_cuts.csv")

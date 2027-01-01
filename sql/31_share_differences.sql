@@ -6,7 +6,7 @@
 -- difference is Newcombe's, built from the two Wilson intervals.
 
 WITH counts AS (
-    SELECT program, period, count(*) AS n, count(*) FILTER (has_citation) AS k
+    SELECT program, period, count(*) AS n, count(*) FILTER (WHERE has_citation) AS k
     FROM inspections_in_share
     GROUP BY ALL
 ),

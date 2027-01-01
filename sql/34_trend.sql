@@ -7,7 +7,7 @@
 WITH inspected AS (
     SELECT i.program, i.fiscal_year,
            count(*)                                               AS inspections,
-           count(*) FILTER (i.program <> s.private_sector_program) AS in_the_other_programs_states
+           count(*) FILTER (WHERE i.program <> s.private_sector_program) AS in_the_other_programs_states
     FROM fact_inspection i
     JOIN dim_state s USING (state)
     WHERE i.is_private_employer

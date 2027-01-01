@@ -15,8 +15,8 @@ WITH establishments AS (
 inspected AS (
     SELECT state,
            count(*)                                AS inspections,
-           count(*) FILTER (program = 'federal')    AS by_federal_offices,
-           count(*) FILTER (program = 'state_plan') AS by_state_plan_offices
+           count(*) FILTER (WHERE program = 'federal')    AS by_federal_offices,
+           count(*) FILTER (WHERE program = 'state_plan') AS by_state_plan_offices
     FROM fact_inspection
     SEMI JOIN fact_establishments USING (state, fiscal_year)
     WHERE is_private_employer

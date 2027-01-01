@@ -149,10 +149,9 @@ def plain(value) -> str:
     return str(int(number)) if number.is_integer() else str(number)
 
 
-def with_ties_in_order(rows: list[list]) -> list[list]:
-    """The rows of 4_centuries, sorted as the query sorts them, by the last column. The query
-    leaves the order of equal values open; here they are in order of the first column, so
-    that the file written is always the same."""
+def in_the_order_of_4_centuries(rows: list[list]) -> list[list]:
+    """The Python rows, sorted as the query sorts its own: by the last column, and by the first
+    where the last is equal."""
     return sorted(rows, key=lambda row: (float(row[-1]), row[0]))
 
 
@@ -195,7 +194,7 @@ def store_hours_table(name: str, folder: Path, root: Path = ROOT) -> tuple[list,
             [row["program"], row["inspections_with_a_citation"], row["median_days"], row["longest_days"]]
             for row in rows]
     if name == "store_hours/4_centuries":
-        return ["state", "store_years_per_visit"], with_ties_in_order(
+        return ["state", "store_years_per_visit"], in_the_order_of_4_centuries(
             [[row["state"], row["store_years_per_inspection"]] for row in rows if row["level"] == "state"])
     change = {(row["program"], row["kind"], row["recorded_as"]): row["change_days"] for row in rows}
     header, checks = read_table("checks", root / "sql" / "store_hours")
@@ -211,8 +210,6 @@ def run_store_hours(db: duckdb.DuckDBPyConnection, derived: Path, root: Path = R
     results, problems = {}, []
     for name in STORE_HOURS:
         columns, rows = run_checks(db, root) if name == CHECKS else run_file(db, name, root)
-        if name == "store_hours/4_centuries":
-            rows = with_ties_in_order(rows)
         results[name] = columns, rows
         their_columns, their_rows = store_hours_table(name, derived, root)
         problems += compare(name, (columns, [[plain(v) for v in row] for row in rows]),

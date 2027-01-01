@@ -1,4 +1,4 @@
-"""Stage 7, store hours: how long the first citation takes, and three counts beside it.
+"""Stage 7, store hours: how long the first citation takes, and the counts beside it.
 
 An inspection's wait is the number of days from its opening to the issue date of
 its first citation that was not deleted. Only an inspection with a citation has
@@ -8,7 +8,7 @@ table of the delay before a first citation (scripts/stage6_findings.py): the
 share. A recent inspection that will be cited later is not here yet, so the last
 period can still change, and its row says that it holds the provisional year.
 
-Eight tables:
+Ten tables:
 1. The median wait by program and four-year period. A median keeps its half day.
 2. First citations in the 18 days up to day 184, about six months, and in the 18
    days before those.
@@ -26,6 +26,10 @@ Eight tables:
    inspections without a citation compares the same waits as the first way.
 8. The last period with and without the inspections that the 210-day rule keeps out of
    every share.
+9. All inspections by program and period, cited or not, with those first cited within 30
+   days of the opening and those first cited after day 60. The very recent inspections
+   are in, as they are in the medians, so the last period's shares can still change.
+10. The range of each program's first cut, drawn by inspection and drawn by office.
 
 The twelve cuts follow one rule. For each program: every cited inspection; private
 employers only; the years without FY2020 and FY2021; and each recorded type of
@@ -39,6 +43,11 @@ and the range runs from percentile 2.5 to percentile 97.5. The random numbers st
 afresh from one seed for each row, the waits are in ascending order and the first
 period is drawn first, so a rebuild gives the same range. The inspections are a
 complete count, not a sample: the range shows how far a median of so few could move.
+
+Drawing inspections one by one assumes that they are independent. The tenth table drops
+that assumption within an office: whole offices (reporting_id) are resampled, in order of
+their number and from the same seed, and an office that is drawn brings all its cited
+inspections of both periods, because many offices have some in each.
 
 A rise holds if its range lies wholly above zero, judged before rounding. With
 fewer than 20 inspections in either period the counts are shown and no change is.
@@ -67,6 +76,7 @@ RESAMPLES = 10_000
 SEED = 7
 RANGE_PERCENTILES = (2.5, 97.5)
 SIX_MONTHS_WINDOW = (167, 184)   # days after opening, both ends included
+EARLY_DAYS, LATE_DAYS = 30, 60   # early: on this day or before it; late: after this day
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 EVERY, PRIVATE, NO_PANDEMIC = "Every cited inspection", "Private employers", "Without FY2020 and FY2021"
 BY_TYPE, BY_STATE = "type of inspection", "state"
@@ -149,7 +159,7 @@ CHANGE_COLUMNS = ["inspections_first", "inspections_recent", "change_drawn", "me
                   "median_recent_days", "change_days", "range_low_days", "range_high_days", "rise_holds"]
 
 
-# --- The eight tables -----------------------------------------------------------------------
+# --- The ten tables -------------------------------------------------------------------------
 
 def wait_by_period(waits: pd.DataFrame) -> pd.DataFrame:
     table = waits.groupby(["program", "period"]).agg(
@@ -308,6 +318,47 @@ def wait_last_period(waits: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def wait_by_length(inspections: pd.DataFrame, waits: pd.DataFrame) -> pd.DataFrame:
+    """Every inspection of each program and period, and how many were first cited early and
+    late. The shares are of all the inspections, cited or not."""
+    keys = ["program", "period"]
+    every = inspections.assign(period=inspections["fiscal_year"].map(stage6.period_of))
+    table = every.groupby(keys).size().rename("inspections").to_frame()
+    for name, chosen in ((f"first_cited_within_{EARLY_DAYS}_days", waits["days"] <= EARLY_DAYS),
+                         (f"first_cited_after_day_{LATE_DAYS}", waits["days"] > LATE_DAYS)):
+        table[name] = waits[chosen].groupby(keys).size().reindex(table.index, fill_value=0)
+        table[f"{name}_pct"] = (100 * table[name] / table["inspections"]).round(1)
+    table = table.reset_index()
+    table["includes_provisional_year"] = table["period"].str.endswith(f"FY{series.provisional_fy()}")
+    return table
+
+
+def change_range_by_office(part: pd.DataFrame, first: str, recent: str) -> tuple[float, float]:
+    """The 95% range of the same difference, with whole offices drawn in place of inspections."""
+    offices = [(office.loc[office["period"] == first, "days"].to_numpy(),
+                office.loc[office["period"] == recent, "days"].to_numpy())
+               for _, office in part.groupby("reporting_id")]
+    drawn = np.random.default_rng(SEED).integers(0, len(offices), size=(RESAMPLES, len(offices)))
+    changes = [np.median(np.concatenate([offices[n][1] for n in row]))
+               - np.median(np.concatenate([offices[n][0] for n in row])) for row in drawn]
+    low, high = np.percentile(changes, RANGE_PERCENTILES)
+    return float(low), float(high)
+
+
+def wait_range_by_office(waits: pd.DataFrame, cut_table: pd.DataFrame) -> pd.DataFrame:
+    """Each program's change for every cited inspection, as the table of cuts has it, and its
+    range drawn by office."""
+    rows = []
+    for r in cut_table[cut_table["cut"] == EVERY].itertuples():
+        part = waits[(waits["program"] == r.program) & waits["period"].isin((r.first_period, r.recent_period))]
+        low, high = change_range_by_office(part, r.first_period, r.recent_period)
+        rows.append({"program": r.program, "first_period": r.first_period, "recent_period": r.recent_period,
+                     "change_days": r.change_days, "range_low_days": r.range_low_days,
+                     "range_high_days": r.range_high_days, "offices": part["reporting_id"].nunique(),
+                     "range_by_office_low_days": round(low, 1), "range_by_office_high_days": round(high, 1)})
+    return pd.DataFrame(rows)
+
+
 def check_the_same_waits(periods: pd.DataFrame, cut_table: pd.DataFrame, ways: pd.DataFrame) -> None:
     """The first way counted is the table by period, and so is the first cut."""
     by_period = periods.set_index(["program", "period"])[["cited_inspections", "median_wait_days"]]
@@ -327,7 +378,8 @@ def main() -> None:
     waits = load_waits()
     periods = wait_by_period(waits)
     six_months = near_six_months(waits)
-    weekdays = by_weekday(analysis.inspections())
+    inspections = analysis.inspections()
+    weekdays = by_weekday(inspections)
     stores = store_years()
     cut_table = wait_cuts(waits)
     frame = load_waits_for_the_fourteen_ways()
@@ -335,6 +387,8 @@ def main() -> None:
     check_the_same_waits(periods, cut_table, ways)
     summary = fourteen_ways_summary(frame, ways)
     last = wait_last_period(waits)
+    lengths = wait_by_length(inspections, waits)
+    by_office = wait_range_by_office(waits, cut_table)
 
     DERIVED.mkdir(parents=True, exist_ok=True)
     periods.to_csv(DERIVED / "stage7_wait_by_period.csv", index=False)
@@ -345,10 +399,13 @@ def main() -> None:
     ways.to_csv(DERIVED / "stage7_wait_fourteen_ways.csv", index=False)
     summary.to_csv(DERIVED / "stage7_wait_fourteen_ways_summary.csv", index=False)
     last.to_csv(DERIVED / "stage7_wait_last_period.csv", index=False)
+    lengths.to_csv(DERIVED / "stage7_wait_by_length.csv", index=False)
+    by_office.to_csv(DERIVED / "stage7_wait_range_by_office.csv", index=False)
 
     print(f"stage 7: {len(waits):,} cited inspections have a wait; the first way of counting equals the "
           "table by period (nothing in the earlier stages is changed by it)")
-    for table in (periods, six_months, weekdays, stores, cut_table, ways, summary, last):
+    for table in (periods, six_months, weekdays, stores, cut_table, ways, summary, last, lengths,
+                  by_office):
         print(table.to_string(index=False))
 
 

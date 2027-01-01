@@ -231,7 +231,7 @@ def render(db, results: dict) -> str:
         "Python only, in `stage7_wait_cuts.csv`.",
         "",
         "**Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks, the",
-        "second measure, and the ranges and the fourteen ways of the wait are in Python only.",
+        "second measure, and the ranges, the fourteen ways and the counts by length of the wait are in Python only.",
     ]
     return "\n".join(out) + "\n"
 

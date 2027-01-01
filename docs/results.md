@@ -262,6 +262,19 @@ The median wait in days, with the number of cited inspections in brackets:
 
 **The last period includes 34 very recent inspections,** 5 federal and 29 State Plan. They were opened on or after 26 April 2026. The shares above leave such inspections out, because their citations may not have been issued yet, and the wait does not. Without them the federal median is 85 days and not 84.5, on 61 inspections, and the State Plan median is 62 and not 59, on 199.
 
+**How soon the first citation came.** The same periods, with every inspection counted, cited or not. The share in brackets is of all inspections in the period. "Within 30 days" is on day 30 after the opening or before it, and "after day 60" is day 61 or later. The very recent inspections are counted here too, so the shares in the last column can still change.
+
+| | FY2004 to FY2007 | FY2008 to FY2011 | FY2012 to FY2015 | FY2016 to FY2019 | FY2020 to FY2023 | FY2024 to FY2026 (provisional) |
+|---|---|---|---|---|---|---|
+| Federal OSHA: all inspections | 119 | 112 | 176 | 166 | 200 | 137 |
+| Federal OSHA: first citation within 30 days | 39 (32.8%) | 40 (35.7%) | 42 (23.9%) | 36 (21.7%) | 13 (6.5%) | 8 (5.8%) |
+| Federal OSHA: first citation after day 60 | 17 (14.3%) | 26 (23.2%) | 38 (21.6%) | 40 (24.1%) | 44 (22.0%) | 46 (33.6%) |
+| State Plans: all inspections | 492 | 469 | 443 | 466 | 478 | 399 |
+| State Plans: first citation within 30 days | 151 (30.7%) | 212 (45.2%) | 155 (35.0%) | 76 (16.3%) | 53 (11.1%) | 44 (11.0%) |
+| State Plans: first citation after day 60 | 75 (15.2%) | 50 (10.7%) | 74 (16.7%) | 111 (23.8%) | 130 (27.2%) | 112 (28.1%) |
+
+Between FY2004 to FY2007 and FY2020 to FY2023, the share of all inspections with a first citation within 30 days fell from 32.8% to 6.5% for federal OSHA and from 30.7% to 11.1% for State Plans. The share with one after day 60 rose by less: from 14.3% to 22.0% for federal OSHA, where it was already 23.2% in FY2008 to FY2011, and from 15.2% to 27.2% for State Plans. So the median moved mainly because early first citations became rarer, and less because late ones became more common; the table does not test what caused either.
+
 **The twelve cuts.** Each one sets FY2020 to FY2023 against FY2004 to FY2007 for part of the cited inspections. The cuts were chosen after a first look at the wait, by one rule: every cited inspection; private employers only; the years without FY2020 and FY2021; and each recorded type of inspection and each state with 20 or more cited inspections in both periods. No other type or state has that many. State Plans have no row for private employers, because all their cited inspections in those two periods were at private employers.
 
 The range in brackets is a 95% range. Each period's waits are drawn again 10,000 times, at random and with repeats, and the two medians are compared each time. The SQL gives the medians and the changes; the ranges are made in Python only. A rise "holds" if its whole range is above zero.
@@ -285,6 +298,8 @@ The rise does not hold in three of the twelve, all of them State Plan cuts:
 - **Referral inspections:** +1.5 (-26.5 to +23.0).
 - **California:** +37.0 (-43.0 to +92.0). The first period has 23 cited inspections.
 - **Washington:** +0.0 (-6.0 to +7.0). The median is 43 days in both periods.
+
+These ranges draw inspections one by one, and so assume that inspections are independent; with whole offices (`reporting_id`) drawn again in their place, 10,000 times, the range for every cited inspection is wider and still above zero: +9.0 to +82.0 days for federal OSHA, against +17.5 to +67.0 one by one, and +12.0 to +43.5 for State Plans, against +17.5 to +34.0.
 
 **The fourteen ways of counting.** The list is [the one used for the share](#does-the-fall-hold-under-other-ways-of-counting), fixed earlier for that measure, with the same two comparisons. Way 0 is the table of medians above. Changes are in days against the first block of years, with the same 95% range. A block with fewer than 20 cited inspections shows its count and no change.
 

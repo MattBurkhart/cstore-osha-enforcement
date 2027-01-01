@@ -12,4 +12,4 @@ FROM fact_establishments
 LEFT JOIN visits USING (state, fiscal_year)
 GROUP BY state
 HAVING sum(n) >= 20
-ORDER BY store_years_per_visit;
+ORDER BY store_years_per_visit, state;

@@ -25,7 +25,7 @@ RAW = ROOT / "data" / "raw"
 FIRST, RECENT = "FY2004-FY2007", "FY2020-FY2023"
 TABLES = ("stage7_wait_by_period", "stage7_wait_near_six_months", "stage7_weekday", "stage7_store_years",
           "stage7_wait_cuts", "stage7_wait_fourteen_ways", "stage7_wait_fourteen_ways_summary",
-          "stage7_wait_last_period")
+          "stage7_wait_last_period", "stage7_wait_by_length", "stage7_wait_range_by_office")
 
 
 def load_script(name):
@@ -56,9 +56,9 @@ def read(path):
 
 
 @pytest.fixture(scope="module")
-def raw_waits():
-    """The waits once more, from the raw files with the standard library alone: none of the
-    script's functions, and none of the pipeline's."""
+def raw_inspections():
+    """Every inspection once more, from the raw files with the standard library alone: none of the
+    script's functions, and none of the pipeline's. `days` is its wait, or None if it has no citation."""
     first = {}
     for path in sorted((RAW / "stage2_cstore_violations").glob("*.json.gz")):
         for row in read(path):
@@ -70,7 +70,7 @@ def raw_waits():
     for row in read(RAW / "stage2_cstore_inspections.json.gz"):
         opened = date.fromisoformat(row["open_date"][:10])
         fy = opened.year + (opened.month >= 10)
-        if row["insp_scope"] == "D" or fy > 2026 or row["activity_nr"] not in first:
+        if row["insp_scope"] == "D" or fy > 2026:
             continue
         office = str(row["reporting_id"]).strip().zfill(7)
         start = 2004 + 4 * ((fy - 2004) // 4)
@@ -78,9 +78,15 @@ def raw_waits():
             "program": STATE_PLAN if office[2] == "5" else FEDERAL, "fiscal_year": fy,
             "period": f"FY{start}-FY{min(start + 3, 2026)}", "state": row["site_state"],
             "private": row["owner_type"] == "A", "type": kind[row["activity_nr"]], "activity_nr": row["activity_nr"],
-            "code": row["naics_code"], "opened": opened,
-            "days": (first[row["activity_nr"]] - opened).days}
+            "code": row["naics_code"], "opened": opened, "office": office,
+            "days": (first[row["activity_nr"]] - opened).days if row["activity_nr"] in first else None}
     return list(rows.values())
+
+
+@pytest.fixture(scope="module")
+def raw_waits(raw_inspections):
+    """The inspections that have a wait."""
+    return [row for row in raw_inspections if row["days"] is not None]
 
 
 # --- The tables ---------------------------------------------------------------------------
@@ -88,11 +94,11 @@ def raw_waits():
 @pytest.fixture(scope="module")
 def computed(stage7, waits):
     frame = stage7.load_waits_for_the_fourteen_ways()
-    ways = stage7.wait_fourteen_ways(frame)
+    ways, cuts, inspections = stage7.wait_fourteen_ways(frame), stage7.wait_cuts(waits), stage7.analysis.inspections()
     return dict(zip(TABLES, (
-        stage7.wait_by_period(waits), stage7.near_six_months(waits), stage7.by_weekday(stage7.analysis.inspections()),
-        stage7.store_years(), stage7.wait_cuts(waits), ways, stage7.fourteen_ways_summary(frame, ways),
-        stage7.wait_last_period(waits))))
+        stage7.wait_by_period(waits), stage7.near_six_months(waits), stage7.by_weekday(inspections),
+        stage7.store_years(), cuts, ways, stage7.fourteen_ways_summary(frame, ways), stage7.wait_last_period(waits),
+        stage7.wait_by_length(inspections, waits), stage7.wait_range_by_office(waits, cuts))))
 
 
 def assert_same(frame, on_disk):
@@ -227,6 +233,42 @@ def test_the_last_period_without_the_very_recent_inspections(raw_waits):
     assert problems(last.assign(too_recent_from="2026-05-26")) == [FEDERAL, STATE_PLAN]   # control: a month later
 
 
+def lengths_that_differ(on_disk, rows):
+    """The program-periods whose counts or shares are not what these inspections give. The shares are worked out
+    in whole numbers: tenths of a percent, a half rounded up."""
+    counts = defaultdict(Counter)
+    for row in rows:
+        early, late = (row["days"] is not None and row["days"] < 31), (row["days"] or 0) >= 61
+        counts[row["program"], row["period"]].update(every=1, early=early, late=late)
+
+    def tenths(k, n):
+        return (2000 * k + n) // (2 * n) / 10
+    mine = {key: (c["every"], c["early"], tenths(c["early"], c["every"]), c["late"], tenths(c["late"], c["every"]))
+            for key, c in counts.items()}
+    theirs = {(r.program, r.period): (r.inspections, r.first_cited_within_30_days, r.first_cited_within_30_days_pct,
+                                      r.first_cited_after_day_60, r.first_cited_after_day_60_pct)
+              for r in on_disk.itertuples()}
+    return sorted(key for key in {*theirs, *mine} if theirs.get(key) != mine.get(key))
+
+
+def test_the_counts_by_length_of_wait_from_the_raw_files_alone(raw_inspections, raw_waits):
+    lengths = table("stage7_wait_by_length")
+    assert len(lengths) == 12 and lengths_that_differ(lengths, raw_inspections) == []
+    provisional = lengths["period"] == f"FY2024-FY{series.provisional_fy()}"
+    assert (lengths["includes_provisional_year"] == provisional).all()
+    # Control: the shares taken of the cited inspections alone, which is wrong in every row.
+    assert len(lengths_that_differ(lengths, raw_waits)) == 12
+
+
+@pytest.mark.parametrize("day", [30, 60])
+def test_control_one_wait_a_day_longer_moves_a_count_by_length(day, raw_inspections):
+    """An inspection first cited on day 30 is early and one on day 31 is not; day 60 is not late and day 61 is."""
+    place = next(n for n, r in enumerate(raw_inspections) if r["days"] == day)
+    row = raw_inspections[place]
+    later = [*raw_inspections[:place], {**row, "days": day + 1}, *raw_inspections[place + 1:]]
+    assert lengths_that_differ(table("stage7_wait_by_length"), later) == [(row["program"], row["period"])]
+
+
 # --- The rule behind the twelve cuts --------------------------------------------------------
 
 def cuts_by_the_rule(rows):
@@ -308,6 +350,39 @@ def test_the_range_is_the_one_described(stage7):
     a = [median(rng.choice(sorted(first), size=len(first))) for _ in range(10_000)]
     assert (np.array(b) - np.array(a)).sum() != 0
     assert list(stage7.resampled_medians(np.random.default_rng(7), np.array(sorted(first)))) != a
+
+
+def office_ranges_that_differ(on_disk, rows, unit="office"):
+    """The programs whose range drawn by office, or number of offices, is not what these waits give. Written out
+    as a loop over lists: an office that is drawn adds all its waits to the period each belongs to."""
+    found = []
+    for r in on_disk.itertuples():
+        offices = defaultdict(lambda: {FIRST: [], RECENT: []})
+        for row in rows:
+            if row["program"] == r.program and row["period"] in (FIRST, RECENT):
+                offices[row[unit]][row["period"]].append(row["days"])
+        names, changes = sorted(offices), []
+        for draw in np.random.default_rng(7).integers(0, len(names), size=(10_000, len(names))).tolist():
+            first, recent = [], []
+            for n in draw:
+                first += offices[names[n]][FIRST]
+                recent += offices[names[n]][RECENT]
+            changes.append(median(recent) - median(first))
+        low, high = np.percentile(changes, [2.5, 97.5])
+        if (r.offices, r.range_by_office_low_days, r.range_by_office_high_days) != (
+                len(names), round(low, 1), round(high, 1)):
+            found.append(r.program)
+    return found
+
+
+def test_the_ranges_drawn_by_office_from_the_raw_files_alone(raw_waits):
+    ranges, cuts = table("stage7_wait_range_by_office"), table("stage7_wait_cuts")
+    assert list(ranges["program"]) == [FEDERAL, STATE_PLAN] and office_ranges_that_differ(ranges, raw_waits) == []
+    shared = ["program", "first_period", "recent_period", "change_days", "range_low_days", "range_high_days"]
+    assert_same(ranges[shared], cuts.loc[cuts["kind"] == "all", shared].reset_index(drop=True))
+    # Controls: whole states drawn in place of offices; and inspections one by one, called offices.
+    assert office_ranges_that_differ(ranges, raw_waits, unit="state") == [FEDERAL, STATE_PLAN]
+    assert office_ranges_that_differ(ranges, raw_waits, unit="activity_nr") == [FEDERAL, STATE_PLAN]
 
 
 def test_a_rise_holds_only_if_the_whole_range_is_above_zero(stage7):
@@ -418,6 +493,18 @@ def test_every_dashboard_query_equals_its_python_table(model):
         "store_hours/5_checks": 12}
 
 
+def test_states_with_equal_store_years_are_in_the_order_the_query_gives(model):
+    """4_centuries.sql orders equal values by state, and `make sql` compares its rows in the order they come."""
+    name = "store_hours/4_centuries"
+    columns, rows = run_sql.run_file(model, name)
+    plain = [[run_sql.plain(v) for v in row] for row in rows]
+    assert run_sql.compare(name, (columns, plain), run_sql.store_hours_table(name, DERIVED)) == []
+    place = [row[0] for row in plain].index("KY")
+    assert plain[place + 1] == ["VA", plain[place][1]]
+    plain[place:place + 2] = plain[place + 1], plain[place]                   # control: the equal two change places
+    assert len(run_sql.compare(name, (columns, plain), run_sql.store_hours_table(name, DERIVED))) == 2
+
+
 def test_the_clock_has_one_row_for_each_inspection_and_no_result_file(model, stage7):
     columns, rows = run_sql.run_file(model, run_sql.CLOCK)
     assert columns == ["opened_on", "program"] and len(rows) == len(stage7.analysis.inspections())
@@ -453,8 +540,8 @@ def test_the_counts_and_medians_under_each_change_are_the_same_in_the_sql(model)
         for cell in (dict(zip(columns, check)) for check in checks):
             row = cuts.loc[run_sql.cut_of(cell["program"], cell["where"])]
             if model.execute(f"""
-                SELECT count(*) FILTER (period = '{FIRST}'), count(*) FILTER (period = '{RECENT}'),
-                       median(days) FILTER (period = '{FIRST}'), median(days) FILTER (period = '{RECENT}')
+                SELECT count(*) FILTER (WHERE period = '{FIRST}'), count(*) FILTER (WHERE period = '{RECENT}'),
+                       median(days) FILTER (WHERE period = '{FIRST}'), median(days) FILTER (WHERE period = '{RECENT}')
                 FROM waits JOIN dim_year USING (fiscal_year) WHERE {cell["where"]}""").fetchone() != (
                     row["inspections_first"], row["inspections_recent"], row["median_first_days"],
                     row["median_recent_days"]):
@@ -550,11 +637,11 @@ def test_control_one_inspection_moved_to_another_period_in_the_sql():
 # this finds a changed comment or a changed layout. Change a hash only when the dashboard itself has changed.
 AS_SHOWN = {
     "0_clock.sql": "b22bd0c7a2ad69266158fc02c4956b5ef068952c9dd607ffe30f3e1205e4d531",
-    "1_week.sql": "ba1911d0ab94cfe4ba55edd8672d790ec128a19a523a8c6e5dd585a446177942",
+    "1_week.sql": "8ac4f2a63daf917343c7a54e1f08cf169248770d0e8a1d1b67a0022c04a6ad60",
     "2_six_months.sql": "cf7ca99f3784230e46be868fb94c0d49d50c3757f1a2ae1d45f8432b1410a6f4",
-    "3_years.sql": "b553c2c7dc7bbf5654f0f02ac594041c66bc28cf6178298ce831eda77c6982f8",
-    "4_centuries.sql": "fdd9bc7fc5f3651dc4cdb2554d72350d07fe398acbd970d1d1eb5c04e8afcc3b",
-    "5_checks.sql": "3aa9513171a107ae6810b7cc9e9b50032ba7f321be3694cd61e93535452d12cc",
+    "3_years.sql": "e2ff6d54fbf719a552b39de63b2cccee5cbf802b7208ca3c56d42dd89cdc2b45",
+    "4_centuries.sql": "40d89638edde8f004899f542f6078c2c3972bb027bbac31aa02d9d897ce2cd33",
+    "5_checks.sql": "edea02909ea036c77a38d8caa575515b24db31392c61b260b053c96b57411d63",
     "checks.csv": "a9638b44f85d35f6db2bb9a27fb28cb7573cb646caf084879518a0f9fa57352c",
 }
 
@@ -631,6 +718,8 @@ def sentences(stage7):
            f"{f['median_wait_days']:g}, on {f['cited_inspections_without_them']} inspections, and the State Plan median "
            f"is {p['median_wait_days_without_them']:g} and not {p['median_wait_days']:g}, on "
            f"{p['cited_inspections_without_them']}.")
+    yield from sentences_on_length(stage7)
+    yield sentence_on_offices(stage7)
     cuts = table("stage7_wait_cuts")
     yield f"**The {NUMBER[len(cuts)]} cuts.** Each one sets {in_words(RECENT)} against {in_words(FIRST)}"
     yield "The cuts were chosen after a first look at the wait, by one rule"
@@ -706,6 +795,54 @@ def sentences(stage7):
     yield from LIMITS
 
 
+def sentences_on_length(stage7):
+    lengths = table("stage7_wait_by_length").set_index(["program", "period"])
+    early, late = f"first_cited_within_{stage7.EARLY_DAYS}_days", f"first_cited_after_day_{stage7.LATE_DAYS}"
+    yield (f'"Within {stage7.EARLY_DAYS} days" is on day {stage7.EARLY_DAYS} after the opening or before it, and '
+           f'"after day {stage7.LATE_DAYS}" is day {stage7.LATE_DAYS + 1} or later.')
+    yield "The very recent inspections are counted here too, so the shares in the last column can still change."
+    for program in LABEL:
+        part = lengths.loc[program]
+        yield f"| {LABEL[program]}: all inspections | " + " | ".join(str(n) for n in part["inspections"]) + " |"
+        for column, name in ((early, f"within {stage7.EARLY_DAYS} days"), (late, f"after day {stage7.LATE_DAYS}")):
+            yield f"| {LABEL[program]}: first citation {name} | " + " | ".join(
+                f"{n} ({share:.1f}%)" for n, share in zip(part[column], part[f"{column}_pct"])) + " |"
+    share = {(program, period, column): lengths.loc[(program, period), f"{column}_pct"]
+             for program, period in lengths.index for column in (early, late)}
+
+    def moved(program, column):
+        return f"from {share[program, FIRST, column]:.1f}% to {share[program, RECENT, column]:.1f}%"
+    second = "FY2008-FY2011"
+    for program in LABEL:                                       # "rose by less", and "mainly"
+        fall = share[program, FIRST, early] - share[program, RECENT, early]
+        assert fall > share[program, RECENT, late] - share[program, FIRST, late] > 0
+    assert share[FEDERAL, second, late] >= share[FEDERAL, RECENT, late]                     # "already"
+    yield (f"Between {in_words(FIRST)} and {in_words(RECENT)}, the share of all inspections with a first citation "
+           f"within {stage7.EARLY_DAYS} days fell {moved(FEDERAL, early)} for federal OSHA and "
+           f"{moved(STATE_PLAN, early)} for State Plans.")
+    yield (f"The share with one after day {stage7.LATE_DAYS} rose by less: {moved(FEDERAL, late)} for federal OSHA, "
+           f"where it was already {share[FEDERAL, second, late]:.1f}% in {in_words(second)}, and "
+           f"{moved(STATE_PLAN, late)} for State Plans.")
+    yield ("So the median moved mainly because early first citations became rarer, and less because late ones became "
+           "more common; the table does not test what caused either.")
+
+
+def sentence_on_offices(stage7):
+    ranges = table("stage7_wait_range_by_office").set_index("program")
+
+    def days(program, drawn):
+        return f"{ranges.loc[program, f'{drawn}_low_days']:+.1f} to {ranges.loc[program, f'{drawn}_high_days']:+.1f}"
+    one, whole = "range", "range_by_office"
+    assert (ranges[f"{whole}_low_days"] > 0).all()                                          # "still above zero"
+    assert (ranges[f"{whole}_high_days"] - ranges[f"{whole}_low_days"]                      # "wider"
+            > ranges[f"{one}_high_days"] - ranges[f"{one}_low_days"]).all()
+    return ("These ranges draw inspections one by one, and so assume that inspections are independent; with whole "
+            f"offices (`reporting_id`) drawn again in their place, {stage7.RESAMPLES:,} times, the range for every "
+            f"cited inspection is wider and still above zero: {days(FEDERAL, whole)} days for federal OSHA, against "
+            f"{days(FEDERAL, one)} one by one, and {days(STATE_PLAN, whole)} for State Plans, against "
+            f"{days(STATE_PLAN, one)}.")
+
+
 LIMITS = ("It covers cited inspections only.", "It does not say why the wait grew. No cause was tested.",
           "More of its inspections may still be cited", "The two programs are not compared.",
           "Store-years are a way to picture a rate, not a forecast.",
@@ -737,6 +874,11 @@ def test_every_number_in_the_section_comes_from_a_table(stage7):
     ("+24.5 (+0.5 to +42.0): the range", "+24.5 (+5.0 to +42.0): the range"),                 # the narrow one made wide
     ("| +37.0 (-43.0 to +92.0) | no |", "| +37.0 (-43.0 to +92.0) | yes |"),                  # a cut said to hold
     ("- **Washington:** +0.0 (-6.0 to +7.0).", "- **Washington:** not shown."),               # a cut not named
+    ("fell from 32.8% to 6.5%", "fell from 32.8% to 16.5%"),                                  # a wrong share
+    ("| 13 (6.5%) |", "| 31 (6.5%) |"),                                                       # a wrong count
+    ("where it was already 23.2%", "where it was still 14.3%"),                               # the early rise hidden
+    ("above zero: +9.0 to +82.0", "above zero: +19.0 to +82.0"),                              # a range by office
+    ("so assume that inspections are independent", "so need no assumption"),                  # the assumption gone
     ("not a forecast", "and a forecast"),                                                     # a limit turned round
     ("No cause was tested.", "No cause was tested in 2,227 inspections."),                    # a number with no source
 ])
