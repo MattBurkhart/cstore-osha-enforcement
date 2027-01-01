@@ -1,0 +1,3 @@
+program,period,cited_inspections,median_wait_days,too_recent_from,too_recent,cited_inspections_without_them,median_wait_days_without_them
+federal,FY2024-FY2026,66,84.5,2026-04-26,5,61,85.0
+state_plan,FY2024-FY2026,228,59.0,2026-04-26,29,199,62.0

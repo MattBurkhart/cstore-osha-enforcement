@@ -8,7 +8,7 @@ table of the delay before a first citation (scripts/stage6_findings.py): the
 share. A recent inspection that will be cited later is not here yet, so the last
 period can still change, and its row says that it holds the provisional year.
 
-Six tables:
+Eight tables:
 1. The median wait by program and four-year period. A median keeps its half day.
 2. First citations in the 18 days up to day 184, about six months, and in the 18
    days before those.
@@ -21,6 +21,11 @@ Six tables:
    period before the last.
 6. The same change counted in the fourteen ways of scripts/stage6_sensitivity.py,
    for both of its comparisons. The list is read from that script, not repeated.
+7. A summary of those fourteen ways, and how many different sets of inspections they
+   make. They are not fourteen separate tests: a way that leaves out, or adds, only
+   inspections without a citation compares the same waits as the first way.
+8. The last period with and without the inspections that the 210-day rule keeps out of
+   every share.
 
 The twelve cuts follow one rule. For each program: every cited inspection; private
 employers only; the years without FY2020 and FY2021; and each recorded type of
@@ -144,7 +149,7 @@ CHANGE_COLUMNS = ["inspections_first", "inspections_recent", "change_drawn", "me
                   "median_recent_days", "change_days", "range_low_days", "range_high_days", "rise_holds"]
 
 
-# --- The six tables -------------------------------------------------------------------------
+# --- The eight tables -----------------------------------------------------------------------
 
 def wait_by_period(waits: pd.DataFrame) -> pd.DataFrame:
     table = waits.groupby(["program", "period"]).agg(
@@ -239,9 +244,9 @@ def wait_cuts(waits: pd.DataFrame) -> pd.DataFrame:
                                        *CHANGE_COLUMNS])
 
 
-def wait_fourteen_ways(frame: pd.DataFrame) -> pd.DataFrame:
-    """The list of `stage6_sensitivity.checks`, on the waits: both comparisons, both programs."""
-    rows = []
+def fourteen_ways(frame: pd.DataFrame):
+    """The list of `stage6_sensitivity.checks`, for both programs and both comparisons. Each
+    item is what names the row, the waits of its first block and those of its recent one."""
     for check, label, length, records in sensitivity.checks(frame):
         first = sensitivity.block_of(series.SERIES_START_FY, length)
         last = sensitivity.block_of(series.last_full_fy(), length)
@@ -249,14 +254,58 @@ def wait_fourteen_ways(frame: pd.DataFrame) -> pd.DataFrame:
         blocks = records["fiscal_year"].map({fy: sensitivity.block_of(fy, length)
                                              for fy in records["fiscal_year"].unique()})
         for program in analysis.PROGRAMS:
-            days = {block: records.loc[(records["program"] == program) & (blocks == block), "days"].to_numpy()
+            part = {block: records[(records["program"] == program) & (blocks == block)]
                     for block in (first, before, last)}
             for comparison, recent in ((sensitivity.BEFORE_LAST, before), (sensitivity.LAST, last)):
-                rows.append({"check": check, "check_label": label, "block_years": length, "program": program,
-                             "comparison": comparison, "first_block": first, "recent_block": recent,
-                             **change_columns(days[first], days[recent])})
+                yield ({"check": check, "check_label": label, "block_years": length, "program": program,
+                        "comparison": comparison, "first_block": first, "recent_block": recent},
+                       part[first], part[recent])
+
+
+def wait_fourteen_ways(frame: pd.DataFrame) -> pd.DataFrame:
+    rows = [{**named, **change_columns(first["days"].to_numpy(), recent["days"].to_numpy())}
+            for named, first, recent in fourteen_ways(frame)]
     return pd.DataFrame(rows, columns=["check", "check_label", "block_years", "program", "comparison",
                                        "first_block", "recent_block", *CHANGE_COLUMNS])
+
+
+def fourteen_ways_summary(frame: pd.DataFrame, ways: pd.DataFrame) -> pd.DataFrame:
+    """How many ways show a change, in how many the rise holds, and how many different sets of
+    inspections the ways compare. Two ways make the same set if the inspections in the first
+    block are the same ones, by number, and so are those in the recent block."""
+    sets = {(named["program"], named["comparison"], named["check"]):
+            (frozenset(first["activity_nr"]), frozenset(recent["activity_nr"]))
+            for named, first, recent in fourteen_ways(frame)}
+    rows = []
+    for (program, comparison), part in ways.groupby(["program", "comparison"], sort=False):
+        made = {check: sets[program, comparison, check] for check in part["check"]}
+        drawn = part[part["change_drawn"]]
+        rows.append({
+            "program": program, "comparison": comparison, "ways_run": len(part),
+            "ways_with_a_change": len(drawn), "ways_where_the_rise_holds": int(part["rise_holds"].sum()),
+            "ways_with_too_few_inspections": " ".join(part.loc[~part["change_drawn"], "check"]),
+            "different_sets_of_inspections": len(set(made.values())),
+            "different_sets_with_a_change": len({made[check] for check in drawn["check"]}),
+            "ways_on_the_same_inspections_as_the_first": " ".join(
+                check for check in made if check != sensitivity.PUBLISHED and made[check] == made[sensitivity.PUBLISHED]),
+        })
+    return pd.DataFrame(rows)
+
+
+def wait_last_period(waits: pd.DataFrame) -> pd.DataFrame:
+    """The last period as the table by period has it, and without the inspections opened so
+    near the pull that stage 6 leaves them out of every share."""
+    period, cutoff = stage6.period_of(series.last_full_fy()), series.citation_cutoff()
+    rows = []
+    for program in analysis.PROGRAMS:
+        part = waits[(waits["program"] == program) & (waits["period"] == period)]
+        older = part[part["opened"] < cutoff]
+        rows.append({"program": program, "period": period, "cited_inspections": len(part),
+                     "median_wait_days": float(part["days"].median()),
+                     "too_recent_from": cutoff.strftime("%Y-%m-%d"), "too_recent": len(part) - len(older),
+                     "cited_inspections_without_them": len(older),
+                     "median_wait_days_without_them": float(older["days"].median())})
+    return pd.DataFrame(rows)
 
 
 def check_the_same_waits(periods: pd.DataFrame, cut_table: pd.DataFrame, ways: pd.DataFrame) -> None:
@@ -281,8 +330,11 @@ def main() -> None:
     weekdays = by_weekday(analysis.inspections())
     stores = store_years()
     cut_table = wait_cuts(waits)
-    ways = wait_fourteen_ways(load_waits_for_the_fourteen_ways())
+    frame = load_waits_for_the_fourteen_ways()
+    ways = wait_fourteen_ways(frame)
     check_the_same_waits(periods, cut_table, ways)
+    summary = fourteen_ways_summary(frame, ways)
+    last = wait_last_period(waits)
 
     DERIVED.mkdir(parents=True, exist_ok=True)
     periods.to_csv(DERIVED / "stage7_wait_by_period.csv", index=False)
@@ -291,10 +343,12 @@ def main() -> None:
     stores.to_csv(DERIVED / "stage7_store_years.csv", index=False)
     cut_table.to_csv(DERIVED / "stage7_wait_cuts.csv", index=False)
     ways.to_csv(DERIVED / "stage7_wait_fourteen_ways.csv", index=False)
+    summary.to_csv(DERIVED / "stage7_wait_fourteen_ways_summary.csv", index=False)
+    last.to_csv(DERIVED / "stage7_wait_last_period.csv", index=False)
 
     print(f"stage 7: {len(waits):,} cited inspections have a wait; the first way of counting equals the "
           "table by period (nothing in the earlier stages is changed by it)")
-    for table in (periods, six_months, weekdays, stores, cut_table, ways):
+    for table in (periods, six_months, weekdays, stores, cut_table, ways, summary, last):
         print(table.to_string(index=False))
 
 

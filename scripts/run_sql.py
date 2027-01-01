@@ -4,7 +4,7 @@ The SQL is a second route from the raw files to tables that the Python pipeline
 has already published. This script does no counting of its own. It
 
 1. builds the model in memory from the raw files (sql/00, 10 and 20);
-2. runs each result file (sql/30 to 39) and writes what it returns to data/sql/;
+2. runs each result file (sql/30 to 41) and writes what it returns to data/sql/;
 3. compares each result with its published table under data/derived/, cell by cell
    and row by row in order, as printed: counts and text must be equal, and so must
    every share and interval at the digits published;
@@ -40,7 +40,11 @@ PUBLISHED = {
     "36_citation_types": "stage6_citation_types",
     "37_citation_lag": "stage6_citation_lag",
     "38_reconciliation": "stage3_reconciliation",
+    "40_near_six_months": "stage7_wait_near_six_months",
 }
+# This one gives the rows by program of a table that also has rows by state. The rows by
+# state are compared with the dashboard's own query, below.
+STORE_YEARS = "41_store_years_by_program"
 # One column of the published share tables has a file of its own, which holds it for each
 # of these tables: {table: the column that names the row's years}.
 SMALL_NUMBERS = "39_small_numbers"
@@ -62,6 +66,9 @@ STORE_HOURS = {
     "store_hours/4_centuries": "stage7_store_years",
     CHECKS: "stage7_wait_cuts",
 }
+# The published tables of which the SQL gives every cell. Of the other tables of stage 7 it
+# gives a part: the 95% ranges, for one, are made in Python only.
+REBUILT_WHOLE = (*PUBLISHED.values(), STORE_HOURS["store_hours/1_week"])
 # The columns that hold a program's numbers, as the dashboard names them.
 WIDE = {"federal": "federal", "state_plans": "state_plan"}
 # What a line of checks.csv adds to its program -> the kind and recorded value of a cut in
@@ -103,6 +110,15 @@ def small_numbers_table(folder: Path) -> tuple[list, list]:
             cell = dict(zip(columns, row))
             rows.append([name, cell["program"], cell[years], *(cell[c] for c in kept)])
     return ["published_table", "program", "years", *kept], rows
+
+
+def store_years_table(folder: Path) -> tuple[list, list]:
+    """The published side of 41: the rows by program, without the two columns that only tell
+    them from the rows by state."""
+    columns, rows = read_table("stage7_store_years", folder)
+    kept = [n for n, column in enumerate(columns) if column not in ("level", "state")]
+    return [columns[n] for n in kept], [[row[n] for n in kept] for row in rows
+                                        if row[columns.index("level")] == "program"]
 
 
 def compare(name: str, mine: tuple[list, list], published: tuple[list, list]) -> list[str]:
@@ -216,7 +232,7 @@ def run(root: Path = ROOT, derived: Path | None = None, faults: dict[str, str] |
     straight after a file of the model, to plant an error that a check must then find.
     """
     derived = derived or root / "data" / "derived"
-    known = {*MODEL, *PUBLISHED, SMALL_NUMBERS, QUALITY, QUALITY_WAITS, CLOCK, *STORE_HOURS}
+    known = {*MODEL, *PUBLISHED, SMALL_NUMBERS, STORE_YEARS, QUALITY, QUALITY_WAITS, CLOCK, *STORE_HOURS}
     found = [path.relative_to(root / "sql").with_suffix("").as_posix() for path in (root / "sql").rglob("*.sql")]
     problems = [f"sql/{name}.sql is not run by scripts/run_sql.py, so nothing checks it"
                 for name in sorted(found) if name not in known]
@@ -226,12 +242,13 @@ def run(root: Path = ROOT, derived: Path | None = None, faults: dict[str, str] |
         db.execute((root / "sql" / f"{name}.sql").read_text())
         if faults and name in faults:
             db.execute(faults[name])
-    results = {name: run_file(db, name, root) for name in (*PUBLISHED, SMALL_NUMBERS, QUALITY, QUALITY_WAITS)}
+    results = {name: run_file(db, name, root) for name in (*PUBLISHED, SMALL_NUMBERS, STORE_YEARS, QUALITY, QUALITY_WAITS)}
     dashboard, dashboard_problems = run_store_hours(db, derived, root)
     db.close()
     for name, table in PUBLISHED.items():
         problems += compare(name, results[name], read_table(table, derived))
     problems += compare(SMALL_NUMBERS, results[SMALL_NUMBERS], small_numbers_table(derived))
+    problems += compare(STORE_YEARS, results[STORE_YEARS], store_years_table(derived))
     problems += [f"{name}: {check}: {found} (for example {example or 'none to show'})"
                  for name in (QUALITY, QUALITY_WAITS) for check, found, example in results[name][1] if found != "0"]
     return {**results, **dashboard}, problems + dashboard_problems
@@ -259,6 +276,9 @@ def main() -> None:
         print(f"sql: {name}: {len(rows)} rows, {len(rows) * len(columns)} cells, equal to {table}.csv")
     columns, rows = results[SMALL_NUMBERS]
     print(f"sql: {SMALL_NUMBERS}: {len(rows)} rows, equal to the column those tables hold")
+    columns, rows = results[STORE_YEARS]
+    print(f"sql: {STORE_YEARS}: {len(rows)} rows, {len(rows) * len(columns)} cells, equal to the rows by program "
+          "of stage7_store_years.csv")
     for name in (QUALITY, QUALITY_WAITS):
         print(f"sql: {name}: {len(results[name][1])} checks, none found a row")
     for name, table in STORE_HOURS.items():

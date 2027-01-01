@@ -391,3 +391,106 @@ the script that produces it.
 | OR: complete inspections as a share of inspections, by period | 68.5%; 57.8%; 73.2%; 53.6%; 1.5%; 28.4% | Derived | `scripts/stage6_by_type.py` | `stage6_by_scope_complete_share.csv` |
 | The portal's names for the scope codes | A Complete, B Partial, C Records | Sourced | `scripts/stage6_by_type.py` | portal metadata, listed in docs/sources.md |
 | Reading of the scope split | a caveat, not a second finding | Judgment | `docs/results.md` | scope can be set by what the inspector finds, so it is partly a result of the inspection |
+
+## Stage 7: how long the first citation takes
+
+| Figure | Value | Grade | Script | Table or source |
+|---|---|---|---|---|
+| Federal OSHA, FY2004-FY2007: median wait (cited inspections) | 30 days (77) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| Federal OSHA, FY2008-FY2011: median wait (cited inspections) | 33 days (83) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| Federal OSHA, FY2012-FY2015: median wait (cited inspections) | 37 days (103) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| Federal OSHA, FY2016-FY2019: median wait (cited inspections) | 50 days (88) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| Federal OSHA, FY2020-FY2023: median wait (cited inspections) | 63.5 days (82) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| Federal OSHA, FY2024-FY2026 (provisional): median wait (cited inspections) | 84.5 days (66) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| State Plan, FY2004-FY2007: median wait (cited inspections) | 33 days (316) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| State Plan, FY2008-FY2011: median wait (cited inspections) | 24 days (328) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| State Plan, FY2012-FY2015: median wait (cited inspections) | 30 days (308) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| State Plan, FY2016-FY2019: median wait (cited inspections) | 49 days (278) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| State Plan, FY2020-FY2023: median wait (cited inspections) | 57 days (270) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| State Plan, FY2024-FY2026 (provisional): median wait (cited inspections) | 59 days (228) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_by_period.csv` |
+| Federal OSHA, FY2024-FY2026: cited inspections opened on or after 2026-04-26; median wait without them (cited inspections) | 5; 85 days (61) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_last_period.csv` |
+| State Plan, FY2024-FY2026: cited inspections opened on or after 2026-04-26; median wait without them (cited inspections) | 29; 62 days (199) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_last_period.csv` |
+| Federal OSHA, Every cited inspection: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +33.5 days (+17.5 to +67.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| Federal OSHA, Private employers: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +38.0 days (+23.0 to +76.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| Federal OSHA, Without FY2020 and FY2021: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +34.5 days (+18.0 to +69.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| Federal OSHA, Complaint: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +40.5 days (+20.0 to +93.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, Every cited inspection: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +24.0 days (+17.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, Without FY2020 and FY2021: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +22.0 days (+15.0 to +32.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, Complaint: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +22.0 days (+13.5 to +32.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, Referral: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +1.5 days (-26.5 to +23.0); does not hold | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, Planned: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +16.5 days (+7.0 to +56.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, CA: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +37.0 days (-43.0 to +92.0); does not hold | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, OR: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +34.0 days (+25.0 to +50.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| State Plan, WA: change in the median wait, FY2020-FY2023 against FY2004-FY2007 (95% range) | +0.0 days (-6.0 to +7.0); does not hold | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_cuts.csv` |
+| Way 0, As published: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +33.5 days (+17.5 to +67.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 0, As published: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +54.5 days (+34.0 to +86.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 0, As published: State Plan, FY2020-FY2023 against FY2004-FY2007 | +24.0 days (+17.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 0, As published: State Plan, FY2024-FY2026 against FY2004-FY2007 | +26.0 days (+18.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 1, Without FY2020 and FY2021: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +34.5 days (+18.0 to +69.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 1, Without FY2020 and FY2021: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +54.5 days (+34.0 to +86.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 1, Without FY2020 and FY2021: State Plan, FY2020-FY2023 against FY2004-FY2007 | +22.0 days (+15.0 to +32.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 1, Without FY2020 and FY2021: State Plan, FY2024-FY2026 against FY2004-FY2007 | +26.0 days (+18.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 2, Without Puerto Rico: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +33.5 days (+17.5 to +67.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 2, Without Puerto Rico: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +54.5 days (+34.0 to +86.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 2, Without Puerto Rico: State Plan, FY2020-FY2023 against FY2004-FY2007 | +20.5 days (+15.0 to +30.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 2, Without Puerto Rico: State Plan, FY2024-FY2026 against FY2004-FY2007 | +23.0 days (+17.0 to +33.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 3, Counting No Inspection records: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +33.5 days (+17.5 to +67.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 3, Counting No Inspection records: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +54.5 days (+34.0 to +86.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 3, Counting No Inspection records: State Plan, FY2020-FY2023 against FY2004-FY2007 | +24.0 days (+17.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 3, Counting No Inspection records: State Plan, FY2024-FY2026 against FY2004-FY2007 | +26.0 days (+18.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4a, 2-year blocks: Federal OSHA, FY2024-FY2025 against FY2004-FY2005 | +47.5 days (+23.5 to +76.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4a, 2-year blocks: Federal OSHA, FY2026-FY2026 against FY2004-FY2005 | no change shown (41 and 16 inspections) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4a, 2-year blocks: State Plan, FY2024-FY2025 against FY2004-FY2005 | +31.5 days (+20.5 to +39.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4a, 2-year blocks: State Plan, FY2026-FY2026 against FY2004-FY2005 | +25.0 days (+14.5 to +37.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4b, 3-year blocks: Federal OSHA, FY2022-FY2024 against FY2004-FY2006 | +40.0 days (+26.0 to +64.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4b, 3-year blocks: Federal OSHA, FY2025-FY2026 against FY2004-FY2006 | +57.0 days (+23.0 to +100.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4b, 3-year blocks: State Plan, FY2022-FY2024 against FY2004-FY2006 | +25.0 days (+17.0 to +35.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4b, 3-year blocks: State Plan, FY2025-FY2026 against FY2004-FY2006 | +26.0 days (+19.0 to +36.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4c, 5-year blocks: Federal OSHA, FY2019-FY2023 against FY2004-FY2008 | +32.0 days (+14.5 to +46.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4c, 5-year blocks: Federal OSHA, FY2024-FY2026 against FY2004-FY2008 | +55.5 days (+36.0 to +87.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4c, 5-year blocks: State Plan, FY2019-FY2023 against FY2004-FY2008 | +27.0 days (+20.0 to +35.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4c, 5-year blocks: State Plan, FY2024-FY2026 against FY2004-FY2008 | +29.0 days (+21.0 to +36.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4d, 6-year blocks: Federal OSHA, FY2016-FY2021 against FY2004-FY2009 | +24.5 days (+0.5 to +42.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4d, 6-year blocks: Federal OSHA, FY2022-FY2026 against FY2004-FY2009 | +46.5 days (+32.0 to +67.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4d, 6-year blocks: State Plan, FY2016-FY2021 against FY2004-FY2009 | +23.0 days (+15.5 to +28.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 4d, 6-year blocks: State Plan, FY2022-FY2026 against FY2004-FY2009 | +29.0 days (+23.0 to +35.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5a, Code 445120 alone: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | no change shown (18 and 22 inspections) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5a, Code 445120 alone: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | no change shown (18 and 21 inspections) | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5a, Code 445120 alone: State Plan, FY2020-FY2023 against FY2004-FY2007 | +24.0 days (+5.5 to +35.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5a, Code 445120 alone: State Plan, FY2024-FY2026 against FY2004-FY2007 | +24.0 days (+10.0 to +43.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5b, Code 447110 alone: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +28.5 days (+4.5 to +42.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5b, Code 447110 alone: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +58.0 days (+33.0 to +101.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5b, Code 447110 alone: State Plan, FY2020-FY2023 against FY2004-FY2007 | +25.5 days (+17.0 to +38.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 5b, Code 447110 alone: State Plan, FY2024-FY2026 against FY2004-FY2007 | +26.5 days (+16.0 to +36.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6a, Without truck stops and travel centers: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +36.5 days (+16.0 to +63.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6a, Without truck stops and travel centers: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +57.5 days (+34.5 to +87.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6a, Without truck stops and travel centers: State Plan, FY2020-FY2023 against FY2004-FY2007 | +22.0 days (+17.0 to +33.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6a, Without truck stops and travel centers: State Plan, FY2024-FY2026 against FY2004-FY2007 | +25.0 days (+18.0 to +33.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6b, Without dollar stores and pharmacies: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +30.5 days (+7.5 to +48.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6b, Without dollar stores and pharmacies: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +54.0 days (+34.0 to +85.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6b, Without dollar stores and pharmacies: State Plan, FY2020-FY2023 against FY2004-FY2007 | +24.0 days (+17.0 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6b, Without dollar stores and pharmacies: State Plan, FY2024-FY2026 against FY2004-FY2007 | +26.0 days (+18.0 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6c, Without warehouses, distribution centers and corporate offices: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +33.5 days (+17.5 to +67.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6c, Without warehouses, distribution centers and corporate offices: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +54.5 days (+34.0 to +86.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6c, Without warehouses, distribution centers and corporate offices: State Plan, FY2020-FY2023 against FY2004-FY2007 | +24.0 days (+17.0 to +33.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6c, Without warehouses, distribution centers and corporate offices: State Plan, FY2024-FY2026 against FY2004-FY2007 | +25.0 days (+18.5 to +34.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6d, Without all three groups of names: Federal OSHA, FY2020-FY2023 against FY2004-FY2007 | +33.0 days (+6.5 to +46.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6d, Without all three groups of names: Federal OSHA, FY2024-FY2026 against FY2004-FY2007 | +56.0 days (+34.0 to +81.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6d, Without all three groups of names: State Plan, FY2020-FY2023 against FY2004-FY2007 | +22.0 days (+16.0 to +32.5); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Way 6d, Without all three groups of names: State Plan, FY2024-FY2026 against FY2004-FY2007 | +24.0 days (+17.0 to +33.0); holds | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways.csv` |
+| Federal OSHA, block before the last against the first: ways in which the rise holds, of those that show a change; different sets of inspections, and among the ways that show a change | 13 of 13; 11, 10 | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways_summary.csv` |
+| Federal OSHA, last block against the first: ways in which the rise holds, of those that show a change; different sets of inspections, and among the ways that show a change | 12 of 12; 10, 8 | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways_summary.csv` |
+| State Plan, block before the last against the first: ways in which the rise holds, of those that show a change; different sets of inspections, and among the ways that show a change | 14 of 14; 13, 13 | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways_summary.csv` |
+| State Plan, last block against the first: ways in which the rise holds, of those that show a change; different sets of inspections, and among the ways that show a change | 14 of 14; 12, 12 | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_fourteen_ways_summary.csv` |
+| Federal OSHA: first citations in days 167 to 184 after the opening; in days 149 to 166; all cited inspections | 44; 18; 499 | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_near_six_months.csv` |
+| State Plan: first citations in days 167 to 184 after the opening; in days 149 to 166; all cited inspections | 65; 43; 1,728 | Derived | `scripts/stage7_store_hours.py` | `stage7_wait_near_six_months.csv` |
+| Federal OSHA: inspections by weekday of opening | Monday 104; Tuesday 205; Wednesday 218; Thursday 226; Friday 150; Saturday 5; Sunday 2 | Derived | `scripts/stage7_store_hours.py` | `stage7_weekday.csv` |
+| State Plan: inspections by weekday of opening | Monday 414; Tuesday 628; Wednesday 625; Thursday 623; Friday 451; Saturday 3; Sunday 3 | Derived | `scripts/stage7_store_hours.py` | `stage7_weekday.csv` |
+| Federal OSHA, FY2014-FY2025: store-years for each inspection of a private employer | 1,781 (972,557 / 546) | Derived | `scripts/stage7_store_hours.py` | `stage7_store_years.csv` |
+| State Plan, FY2014-FY2025: store-years for each inspection of a private employer | 419 (592,231 / 1,414) | Derived | `scripts/stage7_store_hours.py` | `stage7_store_years.csv` |
+| Federal OSHA states with 20 or more inspections: store-years for each inspection | AL 1,879; FL 1,927; GA 3,322; IL 1,983; MA 1,824; MS 991; NJ 944; NY 1,854; OH 2,953; PA 1,193; TX 2,207 | Derived | `scripts/stage7_store_hours.py` | `stage7_store_years.csv` |
+| State Plan states with 20 or more inspections: store-years for each inspection | CA 715; HI 200; KY 1,107; MI 754; MN 909; NC 1,508; NV 241; OR 56; PR 52; SC 1,296; TN 1,241; UT 344; VA 1,107; WA 116 | Derived | `scripts/stage7_store_hours.py` | `stage7_store_years.csv` |
+| 95% range on a change in the median wait | percentile bootstrap, 10,000 resamples | Derived | `scripts/stage7_store_hours.py` | the script's note; made in Python only |
+| The rule for the twelve cuts | chosen after a first look at the wait | Judgment | `scripts/stage7_store_hours.py` | the script's note |
+| The fourteen ways of counting the wait | the list fixed earlier for the share | Judgment | `scripts/stage7_store_hours.py` | scripts/stage6_sensitivity.py |
+| The wait keeps the inspections that the 210-day rule leaves out of a share | kept | Judgment | `scripts/stage7_store_hours.py` | the medians without them are above |
