@@ -175,3 +175,16 @@ SELECT
 FROM fact_inspection i
 JOIN dim_year y USING (fiscal_year)
 WHERE i.citations_had_time;
+
+-- One row per cited inspection, recent ones included, and its wait in days. The wait runs
+-- from the opening to the first citation that was not deleted. An inspection with no type in
+-- the file of types keeps its row, with none, so that a quality check can find it.
+CREATE VIEW waits AS
+SELECT
+    i.activity_nr, i.program, i.state, i.fiscal_year, i.is_private_employer,
+    t.insp_type,
+    min(c.issued_on) - i.opened_on AS days
+FROM fact_inspection i
+JOIN fact_citation c USING (activity_nr)
+LEFT JOIN stg_inspection_types t USING (activity_nr)
+GROUP BY i.activity_nr, i.program, i.state, i.fiscal_year, i.is_private_employer, i.opened_on, t.insp_type;

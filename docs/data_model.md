@@ -70,6 +70,7 @@ erDiagram
 | `fact_citation` | One row per citation on an inspection in the model. | 6,803 |
 | `fact_establishments` | One row per state and year with a BLS count: private establishments under the convenience-store codes. | 636 |
 | `inspections_in_share` | One row per inspection that counts toward a share, and whether it ended in a citation. | 3,581 |
+| `waits` | One row per cited inspection, recent ones included, and its wait in days. | 2,227 |
 
 `fact_inspection.program` is the office that ran the inspection. `dim_state.private_sector_program` is
 the program that covers private employers in the state. They differ for a few inspections: federal
@@ -98,6 +99,7 @@ Each result is written to `data/sql/` and compared with its published table.
 | [`38_reconciliation`](../sql/38_reconciliation.sql) | Does the federal count agree with the totals OSHA publishes? | 8 of 8 years within 1%; the largest difference is +0.73%, FY2018 | `stage3_reconciliation.csv` |
 | [`39_small_numbers`](../sql/39_small_numbers.sql) | Which shares would pass the stricter rule for small numbers that NCHS uses? | 42 of 58 cells would pass | one column of `stage6_citation_share_by_period.csv` and `stage6_citation_share_by_year.csv` |
 | [`90_quality`](../sql/90_quality.sql) | Does anything in the data break the rules the tables rest on? | 14 checks; none found a row | none: it must find nothing |
+| [`91_quality_waits`](../sql/91_quality_waits.sql) | Does any wait break the rules its tables rest on? | 2 checks; none found a row | none: it must find nothing |
 
 **Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks and
 the second measure are in Python only.

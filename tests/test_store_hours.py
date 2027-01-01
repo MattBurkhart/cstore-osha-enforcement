@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from statistics import median
 
+import duckdb
 import numpy as np
 import pandas as pd
 import pytest
@@ -253,3 +254,117 @@ def test_store_years_are_stage_4s_counts_divided(stage7):
             theirs = counts.loc[getattr(r, key)]
             assert (r.inspections, r.establishment_years) == (theirs["inspections"], theirs["establishment_years"])
             assert abs(r.store_years_per_inspection - r.establishment_years / r.inspections) <= 0.5
+
+
+# --- The dashboard's queries ---------------------------------------------------------------------
+
+run_sql = load_script("run_sql")
+
+
+@pytest.fixture(scope="module")
+def model():
+    db = duckdb.connect()
+    db.execute(f"SET file_search_path = '{ROOT}'")
+    for name in run_sql.MODEL:
+        db.execute((ROOT / "sql" / f"{name}.sql").read_text())
+    yield db
+    db.close()
+
+
+def about_the_dashboard(problems):
+    return [line for line in problems if line.startswith(("store_hours/", run_sql.QUALITY_WAITS))]
+
+
+def test_the_view_of_waits_holds_the_scripts_rows(model, waits):
+    """Every column of every cited inspection, against the Python route."""
+    rows = model.execute("SELECT activity_nr, program, state, fiscal_year, is_private_employer, insp_type, days "
+                         "FROM waits").fetchall()
+    assert len(rows) == len(waits) and set(rows) == {
+        (int(r.activity_nr), r.program, r.site_state, int(r.fiscal_year), bool(r.private_employer), r.insp_type,
+         int(r.days)) for r in waits.itertuples()}
+
+
+def test_every_dashboard_query_equals_its_python_table(model):
+    results, problems = run_sql.run_store_hours(model, DERIVED)
+    assert problems == []
+    assert {name: len(rows) for name, (_, rows) in results.items()} == {
+        "store_hours/1_week": 7, "store_hours/2_six_months": 2, "store_hours/3_years": 6,
+        "store_hours/4_centuries": int((table("stage7_store_years")["level"] == "state").sum()),
+        "store_hours/5_checks": 12}
+
+
+def test_the_clock_has_one_row_for_each_inspection_and_no_result_file(model, stage7):
+    columns, rows = run_sql.run_file(model, run_sql.CLOCK)
+    assert columns == ["opened_on", "program"] and len(rows) == len(stage7.analysis.inspections())
+    assert not (ROOT / "data" / "sql" / f"{run_sql.CLOCK}.csv").exists()
+
+
+def test_the_twelve_lines_of_checks_are_the_twelve_cuts():
+    columns, checks = run_sql.read_table("checks", ROOT / "sql" / "store_hours")
+    cells = [dict(zip(columns, check)) for check in checks]
+    cuts = table("stage7_wait_cuts")
+    assert Counter(run_sql.cut_of(c["program"], c["where"]) for c in cells) == Counter(
+        zip(cuts["program"], cuts["kind"], cuts["recorded_as"]))
+    # The file as the dashboard shows it is the query of the first line.
+    assert (ROOT / "sql" / "store_hours" / "5_checks.sql").read_text().splitlines()[-1] == f"WHERE {cells[0]['where']};"
+    with pytest.raises(ValueError, match="no cut in stage7_wait_cuts"):
+        run_sql.cut_of("federal", "program = 'federal' AND days > 30")
+
+
+def test_what_no_dashboard_query_returns_is_the_same_in_the_sql(model):
+    """The two windows near six months, the store-years of each program, and the counts and medians
+    under each of the twelve changes: in the Python tables, counted again in the SQL's model."""
+    windows = table("stage7_wait_near_six_months")
+    assert model.execute("SELECT program, count(*), count(*) FILTER (days BETWEEN 149 AND 166), "
+                         "count(*) FILTER (days BETWEEN 167 AND 184) FROM waits GROUP BY program ORDER BY program"
+                         ).fetchall() == [tuple(row) for row in windows.itertuples(index=False)]
+    programs = table("stage7_store_years").query("level == 'program'")
+    assert model.execute("""
+        WITH visits AS (SELECT state, fiscal_year, count(*) AS n FROM fact_inspection
+                        WHERE is_private_employer GROUP BY ALL)
+        SELECT private_sector_program AS program, sum(n)::INTEGER, sum(establishments)::INTEGER,
+               round(sum(establishments) / sum(n))::INTEGER
+        FROM fact_establishments JOIN dim_state USING (state) LEFT JOIN visits USING (state, fiscal_year)
+        GROUP BY program ORDER BY program""").fetchall() == [
+            (r.program, r.inspections, r.establishment_years, r.store_years_per_inspection)
+            for r in programs.itertuples()]
+    cuts = table("stage7_wait_cuts").set_index(["program", "kind", "recorded_as"])
+    columns, checks = run_sql.read_table("checks", ROOT / "sql" / "store_hours")
+    for cell in (dict(zip(columns, check)) for check in checks):
+        row = cuts.loc[run_sql.cut_of(cell["program"], cell["where"])]
+        assert model.execute(f"""
+            SELECT count(*) FILTER (period = '{FIRST}'), count(*) FILTER (period = '{RECENT}'),
+                   median(days) FILTER (period = '{FIRST}'), median(days) FILTER (period = '{RECENT}')
+            FROM waits JOIN dim_year USING (fiscal_year) WHERE {cell["where"]}""").fetchone() == (
+                row["inspections_first"], row["inspections_recent"], row["median_first_days"],
+                row["median_recent_days"]), cell["label"]
+
+
+@pytest.mark.parametrize("fault, check", [
+    ("UPDATE raw_citations SET issuance_date = '1990-01-01' WHERE activity_nr = (SELECT min(activity_nr) FROM "
+     "raw_citations JOIN raw_inspections USING (activity_nr) WHERE delete_flag IS NULL AND insp_scope <> 'D')",
+     "a wait is negative"),
+    ("DELETE FROM raw_inspection_types WHERE activity_nr = (SELECT min(activity_nr) FROM raw_citations "
+     "JOIN raw_inspections USING (activity_nr) WHERE delete_flag IS NULL AND insp_scope <> 'D')",
+     "a wait has no type of inspection"),
+])
+def test_control_each_quality_check_of_the_waits_finds_its_fault(fault, check):
+    results, problems = run_sql.run(faults={"00_load": fault})
+    assert {row[0]: row[1] for row in results[run_sql.QUALITY_WAITS][1]}[check] == "1"
+    assert any(line.startswith(f"{run_sql.QUALITY_WAITS}: {check}: 1 ") for line in problems)
+
+
+@pytest.mark.parametrize("name", list(run_sql.STORE_HOURS))
+def test_control_one_changed_number_of_a_python_table_is_found(name, model, tmp_path):
+    """One number in the table behind each query is raised by one: one problem, and it names that query."""
+    column = {"stage7_weekday": "inspections", "stage6_citation_lag": "longest_days",
+              "stage7_wait_by_period": "median_wait_days", "stage7_store_years": "store_years_per_inspection",
+              "stage7_wait_cuts": "change_days"}[run_sql.STORE_HOURS[name]]
+    for source in {*run_sql.STORE_HOURS.values()}:
+        columns, rows = run_sql.read_table(source, DERIVED)
+        if source == run_sql.STORE_HOURS[name]:
+            place = columns.index(column)
+            rows[-1][place] = run_sql.plain(float(rows[-1][place]) + 1)
+        run_sql.write({source: (columns, rows)}, tmp_path)
+    problems = [line for line in run_sql.run_store_hours(model, tmp_path)[1] if not line.startswith(run_sql.CLOCK)]
+    assert len(problems) == 1 and problems[0].startswith(f"{name}, row ")

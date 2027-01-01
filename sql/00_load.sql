@@ -40,6 +40,15 @@ FROM read_json('data/raw/stage2_cstore_violations/*.json.gz', format = 'array',
         issuance_date: 'DATE'
     });
 
+-- One row per inspection record: the type of inspection, from a small pull of its own.
+CREATE TABLE raw_inspection_types AS
+SELECT *
+FROM read_json('data/raw/stage6_cstore_types.json.gz', format = 'array',
+    columns = {
+        activity_nr: 'BIGINT',
+        insp_type:   'VARCHAR'      -- one letter: B complaint, C referral, H planned, and others
+    });
+
 -- One row per area, owner and industry code in a year. BLS writes its numbers as text.
 CREATE TABLE raw_establishments AS
 SELECT *

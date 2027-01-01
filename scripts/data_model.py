@@ -119,6 +119,8 @@ def outcomes(results: dict) -> dict[str, str]:
                             "cells would pass",
         "90_quality": f"{len(rows['90_quality'])} checks; "
                       f"{sum(r['rows_found'] != '0' for r in rows['90_quality']) or 'none'} found a row",
+        "91_quality_waits": f"{len(rows['91_quality_waits'])} checks; "
+                            f"{sum(r['rows_found'] != '0' for r in rows['91_quality_waits']) or 'none'} found a row",
     }
 
 
@@ -164,7 +166,7 @@ def render(db, results: dict) -> str:
     published = {name: f"`{table}.csv`" for name, table in run_sql.PUBLISHED.items()}
     published[run_sql.SMALL_NUMBERS] = "one column of " + " and ".join(
         f"`{table}.csv`" for table in sorted(run_sql.SMALL_NUMBERS_TABLES))
-    published[run_sql.QUALITY] = "none: it must find nothing"
+    published[run_sql.QUALITY] = published[run_sql.QUALITY_WAITS] = "none: it must find nothing"
     for name, outcome in outcomes(results).items():
         out.append(f"| [`{name}`](../sql/{name}.sql) | {question(name)} | {outcome} | {published[name]} |")
     out += [

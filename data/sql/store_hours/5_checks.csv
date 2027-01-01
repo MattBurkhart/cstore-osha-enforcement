@@ -1,0 +1,13 @@
+row,label,program,where,longer_by_days
+1,Federal: every cited inspection,federal,program = 'federal',33.5
+2,Federal: private employers only,federal,program = 'federal' AND is_private_employer,38.0
+3,Federal: complaints only,federal,program = 'federal' AND insp_type = 'B',40.5
+4,"Federal: without FY2020, FY2021",federal,program = 'federal' AND NOT is_pandemic_year,34.5
+5,State Plans: every cited inspection,state_plan,program = 'state_plan',24.0
+6,State Plans: complaints only,state_plan,program = 'state_plan' AND insp_type = 'B',22.0
+7,State Plans: planned visits only,state_plan,program = 'state_plan' AND insp_type = 'H',16.5
+8,State Plans: referrals only,state_plan,program = 'state_plan' AND insp_type = 'C',1.5
+9,"State Plans: without FY2020, FY2021",state_plan,program = 'state_plan' AND NOT is_pandemic_year,22.0
+10,Oregon alone,state_plan,program = 'state_plan' AND state = 'OR',34.0
+11,California alone,state_plan,program = 'state_plan' AND state = 'CA',37.0
+12,Washington alone,state_plan,program = 'state_plan' AND state = 'WA',0.0

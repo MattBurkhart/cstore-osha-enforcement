@@ -8,7 +8,9 @@ has already published. This script does no counting of its own. It
 3. compares each result with its published table under data/derived/, cell by cell
    and row by row in order, as printed: counts and text must be equal, and so must
    every share and interval at the digits published;
-4. runs the quality checks (sql/90), which must find nothing.
+4. runs the quality checks (sql/90 and 91), which must find nothing;
+5. runs the six queries of the Store Hours dashboard (sql/store_hours/) as the dashboard
+   shows them, and compares what they return with the tables of stage 7.
 
 It stops with every difference listed. A difference is not to be made to fit: it
 means one of the two routes is wrong. A published column that a file does not
@@ -17,6 +19,7 @@ return is a failure too, unless COMPARED_IN names the file that has it.
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from pathlib import Path
 
@@ -45,6 +48,31 @@ SMALL_NUMBERS_TABLES = {"stage6_citation_share_by_period": "period",
                         "stage6_citation_share_by_year": "fiscal_year"}
 COMPARED_IN = {"passes_nchs_proportion_standard": SMALL_NUMBERS}
 QUALITY = "90_quality"
+QUALITY_WAITS = "91_quality_waits"
+# The dashboard's queries, kept word for word as it shows them. They return the numbers in
+# the dashboard's own shape, so each is compared with the table (or tables) below after
+# that table is put in the same shape; no number is changed by it. The clock returns one
+# row for each inspection: its rows are counted, and no result file is written.
+CLOCK = "store_hours/0_clock"
+CHECKS = "store_hours/5_checks"
+STORE_HOURS = {
+    "store_hours/1_week": "stage7_weekday",
+    "store_hours/2_six_months": "stage6_citation_lag",
+    "store_hours/3_years": "stage7_wait_by_period",
+    "store_hours/4_centuries": "stage7_store_years",
+    CHECKS: "stage7_wait_cuts",
+}
+# The columns that hold a program's numbers, as the dashboard names them.
+WIDE = {"federal": "federal", "state_plans": "state_plan"}
+# What a line of checks.csv adds to its program -> the kind and recorded value of a cut in
+# stage7_wait_cuts.csv.
+CUT_CONDITIONS = {
+    r"": ("all", ""),
+    r" AND is_private_employer": ("employer", "A"),
+    r" AND NOT is_pandemic_year": ("years", ""),
+    r" AND insp_type = '(\w)'": ("type of inspection", None),
+    r" AND state = '(\w\w)'": ("state", None),
+}
 
 
 def as_printed(value) -> str:
@@ -95,6 +123,91 @@ def compare(name: str, mine: tuple[list, list], published: tuple[list, list]) ->
     return problems
 
 
+def plain(value) -> str:
+    """A number as text in one form, so that 45.0 and 45 are equal. Other text is left alone."""
+    text = as_printed(value)
+    try:
+        number = float(text)
+    except ValueError:
+        return text
+    return str(int(number)) if number.is_integer() else str(number)
+
+
+def with_ties_in_order(rows: list[list]) -> list[list]:
+    """The rows of 4_centuries, sorted as the query sorts them, by the last column. The query
+    leaves the order of equal values open; here they are in order of the first column, so
+    that the file written is always the same."""
+    return sorted(rows, key=lambda row: (float(row[-1]), row[0]))
+
+
+def cut_of(program: str, where: str) -> tuple[str, str, str]:
+    """(program, kind, recorded value) of the cut that a line of checks.csv makes."""
+    start = f"program = '{program}'"
+    for pattern, (kind, value) in CUT_CONDITIONS.items():
+        found = re.fullmatch(re.escape(start) + pattern, where)
+        if found:
+            return program, kind, found.group(1) if value is None else value
+    raise ValueError(f"checks.csv: no cut in {STORE_HOURS[CHECKS]} answers to: {where}")
+
+
+def run_checks(db: duckdb.DuckDBPyConnection, root: Path = ROOT) -> tuple[list, list]:
+    """5_checks.sql once for each row of checks.csv, with only its WHERE line changed."""
+    lines = (root / "sql" / f"{CHECKS}.sql").read_text().splitlines()
+    (place,) = [n for n, line in enumerate(lines) if line.startswith("WHERE ")]
+    columns, checks = read_table("checks", root / "sql" / "store_hours")
+    rows = []
+    for check in checks:
+        where = dict(zip(columns, check))["where"]
+        result = db.execute("\n".join([*lines[:place], f"WHERE {where};", *lines[place + 1:]]))
+        names = [column[0] for column in result.description]
+        rows += [[*check, *map(as_printed, row)] for row in result.fetchall()]
+    return [*columns, *names], rows
+
+
+def store_hours_table(name: str, folder: Path, root: Path = ROOT) -> tuple[list, list]:
+    """The Python side of one dashboard query: its table, in the query's shape."""
+    columns, body = read_table(STORE_HOURS[name], folder)
+    rows = [dict(zip(columns, row)) for row in body]
+    if name in ("store_hours/1_week", "store_hours/3_years"):          # one row per day or period
+        key, number, shown = (("weekday", "inspections", "day") if name.endswith("week")
+                              else ("period", "median_wait_days", "period"))
+        cells = {(row[key], row["program"]): row[number] for row in rows}
+        keys = list(dict.fromkeys(row[key] for row in rows))
+        return [shown, *WIDE], [[k, *(cells[k, program] for program in WIDE.values())] for k in keys]
+    if name == "store_hours/2_six_months":
+        return ["program", "cited", "median_days", "longest"], [
+            [row["program"], row["inspections_with_a_citation"], row["median_days"], row["longest_days"]]
+            for row in rows]
+    if name == "store_hours/4_centuries":
+        return ["state", "store_years_per_visit"], with_ties_in_order(
+            [[row["state"], row["store_years_per_inspection"]] for row in rows if row["level"] == "state"])
+    change = {(row["program"], row["kind"], row["recorded_as"]): row["change_days"] for row in rows}
+    header, checks = read_table("checks", root / "sql" / "store_hours")
+    expected = [[*check, change.pop(cut_of(cell["program"], cell["where"]), "no such cut")]
+                for check in checks for cell in [dict(zip(header, check))]]
+    expected += [["", "", program, f"{kind} {value}", "not in checks.csv"] for program, kind, value in change]
+    return [*header, "longer_by_days"], expected
+
+
+def run_store_hours(db: duckdb.DuckDBPyConnection, derived: Path, root: Path = ROOT
+                    ) -> tuple[dict[str, tuple[list, list]], list[str]]:
+    """What the dashboard's queries return, and every difference from the Python tables."""
+    results, problems = {}, []
+    for name in STORE_HOURS:
+        columns, rows = run_checks(db, root) if name == CHECKS else run_file(db, name, root)
+        if name == "store_hours/4_centuries":
+            rows = with_ties_in_order(rows)
+        results[name] = columns, rows
+        their_columns, their_rows = store_hours_table(name, derived, root)
+        problems += compare(name, (columns, [[plain(v) for v in row] for row in rows]),
+                            (their_columns, [[plain(v) for v in row] for row in their_rows]))
+    opened = len(run_file(db, CLOCK, root)[1])
+    counted = sum(int(row[2]) for row in read_table(STORE_HOURS["store_hours/1_week"], derived)[1])
+    if opened != counted:
+        problems.append(f"{CLOCK}: {opened} rows from the SQL, {counted} inspections in the table by weekday")
+    return results, problems
+
+
 def run(root: Path = ROOT, derived: Path | None = None, faults: dict[str, str] | None = None
         ) -> tuple[dict[str, tuple[list, list]], list[str]]:
     """Every result, and every problem found. Writes nothing.
@@ -103,28 +216,30 @@ def run(root: Path = ROOT, derived: Path | None = None, faults: dict[str, str] |
     straight after a file of the model, to plant an error that a check must then find.
     """
     derived = derived or root / "data" / "derived"
-    known = {*MODEL, *PUBLISHED, SMALL_NUMBERS, QUALITY}
-    problems = [f"sql/{path.name} is not run by scripts/run_sql.py, so nothing checks it"
-                for path in sorted((root / "sql").glob("*.sql")) if path.stem not in known]
+    known = {*MODEL, *PUBLISHED, SMALL_NUMBERS, QUALITY, QUALITY_WAITS, CLOCK, *STORE_HOURS}
+    found = [path.relative_to(root / "sql").with_suffix("").as_posix() for path in (root / "sql").rglob("*.sql")]
+    problems = [f"sql/{name}.sql is not run by scripts/run_sql.py, so nothing checks it"
+                for name in sorted(found) if name not in known]
     db = duckdb.connect()
     db.execute(f"SET file_search_path = '{root}'")
     for name in MODEL:
         db.execute((root / "sql" / f"{name}.sql").read_text())
         if faults and name in faults:
             db.execute(faults[name])
-    results = {name: run_file(db, name, root) for name in (*PUBLISHED, SMALL_NUMBERS, QUALITY)}
+    results = {name: run_file(db, name, root) for name in (*PUBLISHED, SMALL_NUMBERS, QUALITY, QUALITY_WAITS)}
+    dashboard, dashboard_problems = run_store_hours(db, derived, root)
     db.close()
     for name, table in PUBLISHED.items():
         problems += compare(name, results[name], read_table(table, derived))
     problems += compare(SMALL_NUMBERS, results[SMALL_NUMBERS], small_numbers_table(derived))
-    problems += [f"{QUALITY}: {check}: {found} (for example {example or 'none to show'})"
-                 for check, found, example in results[QUALITY][1] if found != "0"]
-    return results, problems
+    problems += [f"{name}: {check}: {found} (for example {example or 'none to show'})"
+                 for name in (QUALITY, QUALITY_WAITS) for check, found, example in results[name][1] if found != "0"]
+    return {**results, **dashboard}, problems + dashboard_problems
 
 
 def write(results: dict[str, tuple[list, list]], folder: Path) -> None:
-    folder.mkdir(parents=True, exist_ok=True)
     for name, (columns, rows) in results.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         with (folder / f"{name}.csv").open("w", newline="") as handle:
             writer = csv.writer(handle, lineterminator="\n")
             writer.writerow(columns)
@@ -144,7 +259,11 @@ def main() -> None:
         print(f"sql: {name}: {len(rows)} rows, {len(rows) * len(columns)} cells, equal to {table}.csv")
     columns, rows = results[SMALL_NUMBERS]
     print(f"sql: {SMALL_NUMBERS}: {len(rows)} rows, equal to the column those tables hold")
-    print(f"sql: {QUALITY}: {len(results[QUALITY][1])} checks, none found a row")
+    for name in (QUALITY, QUALITY_WAITS):
+        print(f"sql: {name}: {len(results[name][1])} checks, none found a row")
+    for name, table in STORE_HOURS.items():
+        columns, rows = results[name]
+        print(f"sql: {name}: {len(rows)} rows, equal to {table}.csv")
 
 
 if __name__ == "__main__":
