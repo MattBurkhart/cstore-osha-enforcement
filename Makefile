@@ -20,9 +20,9 @@ REFRESH :=
 # The stamp file records that the pinned requirements are installed.
 VENV := .venv/.installed
 
-.PHONY: all refresh verify hashes stage0 stage1 stage2 stage3 stage4 stage5 stage6 sql figures test
+.PHONY: all refresh verify hashes stage0 stage1 stage2 stage3 stage4 stage5 stage6 stage7 sql figures test
 
-all: stage0 stage1 stage2 stage3 stage4 stage5 stage6 sql figures test
+all: stage0 stage1 stage2 stage3 stage4 stage5 stage6 stage7 sql figures test
 
 refresh:
 	$(MAKE) all REFRESH=--refresh
@@ -74,6 +74,12 @@ stage6: $(VENV)
 	$(PY) scripts/stage6_findings.py
 	$(PY) scripts/stage6_by_type.py $(REFRESH)
 	$(PY) scripts/stage6_sensitivity.py
+
+# How long the first citation takes. Reads the cache only and changes nothing in stage 6;
+# it takes the list of fourteen ways from the sensitivity checks and stops if the first
+# way is not its own table by period.
+stage7: $(VENV)
+	$(PY) scripts/stage7_store_hours.py
 
 # The second route: the SQL in sql/ rebuilds the published tables from the raw files, in
 # DuckDB, and the build stops here if one cell differs or a quality check finds a row.
