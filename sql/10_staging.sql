@@ -54,6 +54,12 @@ SELECT
 FROM raw_inspections
 QUALIFY row_number() OVER (PARTITION BY activity_nr ORDER BY open_date, reporting_id) = 1;
 
+-- The recorded type of each inspection. A repeated number keeps one row.
+CREATE TABLE stg_inspection_types AS
+SELECT activity_nr, insp_type
+FROM raw_inspection_types
+QUALIFY row_number() OVER (PARTITION BY activity_nr ORDER BY insp_type) = 1;
+
 -- One row per citation that stands: repeats and deleted citations are out.
 CREATE TABLE stg_citations AS
 SELECT

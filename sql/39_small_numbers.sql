@@ -11,11 +11,11 @@
 
 WITH RECURSIVE cells AS (
     SELECT 'stage6_citation_share_by_period' AS published_table, program, period AS years,
-           count(*) AS n, count(*) FILTER (has_citation) AS k
+           count(*) AS n, count(*) FILTER (WHERE has_citation) AS k
     FROM inspections_in_share GROUP BY ALL
     UNION ALL
     SELECT 'stage6_citation_share_by_year', program, fiscal_year::VARCHAR,
-           count(*), count(*) FILTER (has_citation)
+           count(*), count(*) FILTER (WHERE has_citation)
     FROM inspections_in_share GROUP BY ALL
 ),
 ends AS (       -- the chance of `at_most` citations or fewer falls as the rate rises
@@ -41,8 +41,8 @@ halving AS (
 ),
 intervals AS (
     SELECT published_table, program, years, n, k,
-           max((low + high) / 2) FILTER (which_end = 'high')
-               - max((low + high) / 2) FILTER (which_end = 'low') AS width
+           max((low + high) / 2) FILTER (WHERE which_end = 'high')
+               - max((low + high) / 2) FILTER (WHERE which_end = 'low') AS width
     FROM halving
     WHERE step = 45
     GROUP BY ALL

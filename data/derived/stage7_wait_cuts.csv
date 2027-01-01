@@ -1,0 +1,13 @@
+program,cut,kind,recorded_as,first_period,recent_period,inspections_first,inspections_recent,change_drawn,median_first_days,median_recent_days,change_days,range_low_days,range_high_days,rise_holds
+federal,Every cited inspection,all,,FY2004-FY2007,FY2020-FY2023,77,82,True,30.0,63.5,33.5,17.5,67.0,True
+federal,Private employers,employer,A,FY2004-FY2007,FY2020-FY2023,77,75,True,30.0,68.0,38.0,23.0,76.0,True
+federal,Without FY2020 and FY2021,years,,FY2004-FY2007,FY2020-FY2023,77,58,True,30.0,64.5,34.5,18.0,69.5,True
+federal,Complaint,type of inspection,B,FY2004-FY2007,FY2020-FY2023,50,42,True,24.0,64.5,40.5,20.0,93.0,True
+state_plan,Every cited inspection,all,,FY2004-FY2007,FY2020-FY2023,316,270,True,33.0,57.0,24.0,17.5,34.0,True
+state_plan,Without FY2020 and FY2021,years,,FY2004-FY2007,FY2020-FY2023,316,121,True,33.0,55.0,22.0,15.0,32.5,True
+state_plan,Complaint,type of inspection,B,FY2004-FY2007,FY2020-FY2023,112,131,True,35.0,57.0,22.0,13.5,32.0,True
+state_plan,Referral,type of inspection,C,FY2004-FY2007,FY2020-FY2023,24,56,True,46.0,47.5,1.5,-26.5,23.0,False
+state_plan,Planned,type of inspection,H,FY2004-FY2007,FY2020-FY2023,144,48,True,25.0,41.5,16.5,7.0,56.5,True
+state_plan,CA,state,CA,FY2004-FY2007,FY2020-FY2023,23,37,True,71.0,108.0,37.0,-43.0,92.0,False
+state_plan,OR,state,OR,FY2004-FY2007,FY2020-FY2023,58,43,True,25.0,59.0,34.0,25.0,50.0,True
+state_plan,WA,state,WA,FY2004-FY2007,FY2020-FY2023,68,91,True,43.0,43.0,0.0,-6.0,7.0,False

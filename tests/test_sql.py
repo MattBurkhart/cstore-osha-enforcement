@@ -52,12 +52,14 @@ def files_named(problems):
 def test_every_result_equals_its_published_table(clean):
     results, problems = clean
     assert problems == []
-    assert set(results) == {p.stem for p in (ROOT / "sql").glob("*.sql")} - set(run_sql.MODEL)
+    files = {p.relative_to(ROOT / "sql").with_suffix("").as_posix() for p in (ROOT / "sql").rglob("*.sql")}
+    assert set(results) == files - set(run_sql.MODEL) - {run_sql.CLOCK}
 
 
 def test_the_results_on_disk_are_what_the_sql_returns(clean):
     results, _ = clean
-    on_disk = {p.stem for p in (ROOT / "data" / "sql").glob("*.csv")}
+    folder = ROOT / "data" / "sql"
+    on_disk = {p.relative_to(folder).with_suffix("").as_posix() for p in folder.rglob("*.csv")}
     assert on_disk == set(results)
     for name, (columns, rows) in results.items():
         with (ROOT / "data" / "sql" / f"{name}.csv").open(newline="") as handle:

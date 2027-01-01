@@ -6,8 +6,8 @@
 
 WITH computed AS (
     SELECT fiscal_year,
-           count(*) FILTER (took_place)     AS computed,
-           count(*) FILTER (NOT took_place) AS no_inspection_rows,
+           count(*) FILTER (WHERE took_place)     AS computed,
+           count(*) FILTER (WHERE NOT took_place) AS no_inspection_rows,
            count(*)                         AS all_federal_rows
     FROM stg_federal_inspections
     GROUP BY fiscal_year

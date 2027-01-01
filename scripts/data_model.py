@@ -4,7 +4,8 @@ Everything on the page is read, not typed. The diagram comes from the database's
 own list of columns and keys; a table's grain is the first sentence of the
 comment above it in sql/20_model.sql; a query's question is the first line of its
 file; row counts and results come from running the SQL. So the page cannot drift
-from the SQL. Run by `make sql`, after the results have been compared with the
+from the SQL. The one exception is the six queries of the dashboard: they are kept
+word for word as it shows them, with no question on top, so theirs are below. Run by `make sql`, after the results have been compared with the
 published tables.
 """
 from __future__ import annotations
@@ -22,6 +23,14 @@ import run_sql  # noqa: E402
 ROOT = run_sql.ROOT
 PAGE = ROOT / "docs" / "data_model.md"
 PROGRAM = {"federal": "federal OSHA", "state_plan": "State Plans"}
+DASHBOARD_QUESTIONS = {
+    run_sql.CLOCK: "On which day was each inspection opened?",
+    "store_hours/1_week": "On which weekday do inspections open?",
+    "store_hours/2_six_months": "How long does the first citation take, and what is the longest wait?",
+    "store_hours/3_years": "How has the median wait changed from period to period?",
+    "store_hours/4_centuries": "How many store-years are there for each inspection, in each state?",
+    run_sql.CHECKS: "By how many days did the median wait change, for one cut? Run once for each line of `checks.csv`.",
+}
 
 
 def build() -> duckdb.DuckDBPyConnection:
@@ -117,8 +126,40 @@ def outcomes(results: dict) -> dict[str, str]:
                              f"FY{largest['fiscal_year']}",
         "39_small_numbers": f"{sum(r['passes_nchs_proportion_standard'] == 'True' for r in small)} of {len(small)} "
                             "cells would pass",
+        "40_near_six_months": by_program("40_near_six_months", lambda r: (
+            f"{r['first_citations_in_days_167_to_184']} in days 167 to 184, "
+            f"{r['first_citations_in_days_149_to_166']} in the days before")),
+        "41_store_years_by_program": by_program("41_store_years_by_program", lambda r: (
+            f"{int(r['store_years_per_inspection']):,} store-years for each inspection")),
         "90_quality": f"{len(rows['90_quality'])} checks; "
                       f"{sum(r['rows_found'] != '0' for r in rows['90_quality']) or 'none'} found a row",
+        "91_quality_waits": f"{len(rows['91_quality_waits'])} checks; "
+                            f"{sum(r['rows_found'] != '0' for r in rows['91_quality_waits']) or 'none'} found a row",
+    }
+
+
+def dashboard_outcomes(db, results: dict) -> dict[str, str]:
+    """One line on what each of the dashboard's queries returned, built from its rows."""
+    rows = {name: [dict(zip(columns, row)) for row in body] for name, (columns, body) in results.items()}
+    week, periods = rows["store_hours/1_week"], rows["store_hours/3_years"]
+    states, changes = rows["store_hours/4_centuries"], rows[run_sql.CHECKS]
+    wide = {column: PROGRAM[program] for column, program in run_sql.WIDE.items()}
+    busiest = {column: max(week, key=lambda r: int(r[column])) for column in wide}
+    days = [float(r["longer_by_days"]) for r in changes]
+    return {
+        run_sql.CLOCK: f"{len(run_sql.run_file(db, run_sql.CLOCK)[1]):,} rows, one for each inspection",
+        "store_hours/1_week": "; ".join(f"{words}: most on a {busiest[c]['day']}, {busiest[c][c]}"
+                                        for c, words in wide.items()),
+        "store_hours/2_six_months": "; ".join(
+            f"{PROGRAM[r['program']]}: a median of {float(r['median_days']):g} days, the longest {r['longest']}"
+            for r in rows["store_hours/2_six_months"]),
+        "store_hours/3_years": "; ".join(
+            f"{words}: {float(periods[0][c]):g} days in {periods[0]['period']}, {float(periods[-2][c]):g} in "
+            f"{periods[-2]['period']}" for c, words in wide.items()),
+        "store_hours/4_centuries": f"{len(states)} states, from {float(states[0]['store_years_per_visit']):,.0f} "
+                                   f"({states[0]['state']}) to {float(states[-1]['store_years_per_visit']):,.0f} "
+                                   f"({states[-1]['state']})",
+        run_sql.CHECKS: f"{len(changes)} changes, from {min(days):+.1f} to {max(days):+.1f} days",
     }
 
 
@@ -164,13 +205,33 @@ def render(db, results: dict) -> str:
     published = {name: f"`{table}.csv`" for name, table in run_sql.PUBLISHED.items()}
     published[run_sql.SMALL_NUMBERS] = "one column of " + " and ".join(
         f"`{table}.csv`" for table in sorted(run_sql.SMALL_NUMBERS_TABLES))
-    published[run_sql.QUALITY] = "none: it must find nothing"
+    published[run_sql.QUALITY] = published[run_sql.QUALITY_WAITS] = "none: it must find nothing"
+    published[run_sql.STORE_YEARS] = "the rows by program of `stage7_store_years.csv`"
     for name, outcome in outcomes(results).items():
         out.append(f"| [`{name}`](../sql/{name}.sql) | {question(name)} | {outcome} | {published[name]} |")
+    compared = {name: f"`{table}.csv`" for name, table in run_sql.STORE_HOURS.items()}
+    compared[run_sql.CLOCK] = "none: its rows are counted, and no result is written"
     out += [
         "",
-        "**Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks and",
-        "the second measure are in Python only.",
+        "### The queries of the Store Hours dashboard",
+        "",
+        "The files in [`sql/store_hours/`](../sql/store_hours/) are the dashboard's queries, word for word. They",
+        "return the numbers in the dashboard's own shape, so each is compared with the cells of its table that it",
+        "gives. A test holds the hash of each file.",
+        "",
+        "| Query | Question | Result | Python table |",
+        "|---|---|---|---|",
+    ]
+    for name, outcome in dashboard_outcomes(db, results).items():
+        file = name.removeprefix("store_hours/")
+        out.append(f"| [`{file}`](../sql/{name}.sql) | {DASHBOARD_QUESTIONS[name]} | {outcome} | {compared[name]} |")
+    out += [
+        "",
+        "The SQL gives each change in the median wait. Its 95% range, and whether the change holds, are made in",
+        "Python only, in `stage7_wait_cuts.csv`.",
+        "",
+        "**Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks, the",
+        "second measure, and the ranges, the fourteen ways and the counts by length of the wait are in Python only.",
     ]
     return "\n".join(out) + "\n"
 

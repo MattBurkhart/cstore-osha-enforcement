@@ -1,0 +1,13 @@
+program,period,inspections,first_cited_within_30_days,first_cited_within_30_days_pct,first_cited_after_day_60,first_cited_after_day_60_pct,includes_provisional_year
+federal,FY2004-FY2007,119,39,32.8,17,14.3,False
+federal,FY2008-FY2011,112,40,35.7,26,23.2,False
+federal,FY2012-FY2015,176,42,23.9,38,21.6,False
+federal,FY2016-FY2019,166,36,21.7,40,24.1,False
+federal,FY2020-FY2023,200,13,6.5,44,22.0,False
+federal,FY2024-FY2026,137,8,5.8,46,33.6,True
+state_plan,FY2004-FY2007,492,151,30.7,75,15.2,False
+state_plan,FY2008-FY2011,469,212,45.2,50,10.7,False
+state_plan,FY2012-FY2015,443,155,35.0,74,16.7,False
+state_plan,FY2016-FY2019,466,76,16.3,111,23.8,False
+state_plan,FY2020-FY2023,478,53,11.1,130,27.2,False
+state_plan,FY2024-FY2026,399,44,11.0,112,28.1,True

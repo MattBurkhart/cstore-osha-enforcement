@@ -1,0 +1,15 @@
+program,weekday,inspections
+federal,Monday,104
+federal,Tuesday,205
+federal,Wednesday,218
+federal,Thursday,226
+federal,Friday,150
+federal,Saturday,5
+federal,Sunday,2
+state_plan,Monday,414
+state_plan,Tuesday,628
+state_plan,Wednesday,625
+state_plan,Thursday,623
+state_plan,Friday,451
+state_plan,Saturday,3
+state_plan,Sunday,3

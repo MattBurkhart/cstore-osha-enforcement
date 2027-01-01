@@ -14,7 +14,7 @@ Intervals, the 14 checks and the limits are in sections 3 and 6.
 
 ## 1. What this repository shows
 
-One question answered from government data, in seven stages. Each stage is one script, one check and one chart. Tables are written to `data/derived/`, charts to `charts/`.
+One question answered from government data, in eight stages. Each stage is one script, one check and one chart. Tables are written to `data/derived/`, charts to `charts/`.
 
 | # | Stage and script | Skill | Check | Chart |
 |---|---|---|---|---|
@@ -25,8 +25,9 @@ One question answered from government data, in seven stages. Each stage is one s
 | 4 | Normalize by establishments, by state. `scripts/stage4_rates.py` | Joining a denominator from a second agency | Every state-year has a denominator or is listed as missing | [Counts beside rates](../charts/stage4_rates_by_state.png) |
 | 5 | The inspection trend. `scripts/stage5_trend.py` | Time series with known breaks | Federal and State Plan series are kept separate | [Counts and rate by fiscal year](../charts/stage5_trend.png) |
 | 6 | What inspections found, a check of it by type of inspection, and its sensitivity to the way of counting. `scripts/stage6_findings.py`, `scripts/stage6_by_type.py`, `scripts/stage6_sensitivity.py` | Linking two tables and counting the right thing | Deleted citations excluded; the link key is unique on the inspection side; the counts by type add up to the result; the first row of the sensitivity table is the result | [Share with a citation](../charts/stage6_citation_share.png), [citation types](../charts/stage6_citation_types.png), [standards](../charts/stage6_standards.png), [share by type of inspection](../charts/stage6_by_type.png) |
+| 7 | How long the first citation takes, and the other figures of the Store Hours dashboard. `scripts/stage7_store_hours.py` | Resampling, and saying where a change does not hold | The first of the fourteen ways equals the table by period; no cut outside the rule | none |
 
-Stage 6 is the result. Stages 1 to 5 each test one thing it rests on: the scope, the pull, the federal count, the denominator and the separation of the two programs. Section 3 says what each test supports and what it cannot see.
+Stage 6 is the result. Stage 7 adds [the wait for a first citation](#how-long-the-first-citation-takes). Stages 1 to 5 each test one thing it rests on: the scope, the pull, the federal count, the denominator and the separation of the two programs. Section 3 says what each test supports and what it cannot see.
 
 **The correction.** The first version of this project, which is not published here, filtered on the industry code for supermarkets. All 5,807 rows of its data file carry that code, 445110. It also called inspections violations. Stage 1 sets the scope by the convenience-store codes and tests it; section 4 lists all six corrections.
 
@@ -246,6 +247,102 @@ An inspection is opened for a reason: a complaint, a referral, a planned program
 - For State Plans the same standard leads among the citations that use the federal numbering: 551 citations on 278 inspections. That ranking leaves most of three programs out. Oregon, Washington and California ran 54.0% of State Plan inspections, and 82.9% of their citations use the state's own numbering, which cannot be ranked on one scale.
 - Federal OSHA recorded 67.6% of its 1,386 citations as serious. State Plans recorded 34.9% of their 5,311 as serious ([chart](../charts/stage6_citation_types.png)). The programs classify under their own rules, so this is not a comparison of stores.
 
+### How long the first citation takes
+
+**For federal OSHA the median wait for a first citation was 30 days in FY2004 to FY2007 and 63.5 in FY2020 to FY2023. For State Plans it was 33 and 57, but the rise does not show in every part of the State Plan figures.**
+
+An inspection's wait is the number of days from its opening to the issue date of its first citation that was not deleted. Only an inspection with a citation has one: 499 federal inspections and 1,728 State Plan ones. `scripts/stage7_store_hours.py` makes every figure in this section, and the [Store Hours dashboard](https://public.tableau.com/app/profile/matt.burkhart/viz/StoreHours/StoreHours) shows some of them.
+
+The median wait in days, with the number of cited inspections in brackets:
+
+| | FY2004 to FY2007 | FY2008 to FY2011 | FY2012 to FY2015 | FY2016 to FY2019 | FY2020 to FY2023 | FY2024 to FY2026 (provisional) |
+|---|---|---|---|---|---|---|
+| Federal OSHA | 30 (77) | 33 (83) | 37 (103) | 50 (88) | 63.5 (82) | 84.5 (66) |
+| State Plans | 33 (316) | 24 (328) | 30 (308) | 49 (278) | 57 (270) | 59 (228) |
+
+**The last period includes 34 very recent inspections,** 5 federal and 29 State Plan. They were opened on or after 26 April 2026. The shares above leave such inspections out, because their citations may not have been issued yet, and the wait does not. Without them the federal median is 85 days and not 84.5, on 61 inspections, and the State Plan median is 62 and not 59, on 199.
+
+**How soon the first citation came.** The same periods, with every inspection counted, cited or not. The share in brackets is of all inspections in the period. "Within 30 days" is on day 30 after the opening or before it, and "after day 60" is day 61 or later. The very recent inspections are counted here too, so the shares in the last column can still change.
+
+| | FY2004 to FY2007 | FY2008 to FY2011 | FY2012 to FY2015 | FY2016 to FY2019 | FY2020 to FY2023 | FY2024 to FY2026 (provisional) |
+|---|---|---|---|---|---|---|
+| Federal OSHA: all inspections | 119 | 112 | 176 | 166 | 200 | 137 |
+| Federal OSHA: first citation within 30 days | 39 (32.8%) | 40 (35.7%) | 42 (23.9%) | 36 (21.7%) | 13 (6.5%) | 8 (5.8%) |
+| Federal OSHA: first citation after day 60 | 17 (14.3%) | 26 (23.2%) | 38 (21.6%) | 40 (24.1%) | 44 (22.0%) | 46 (33.6%) |
+| State Plans: all inspections | 492 | 469 | 443 | 466 | 478 | 399 |
+| State Plans: first citation within 30 days | 151 (30.7%) | 212 (45.2%) | 155 (35.0%) | 76 (16.3%) | 53 (11.1%) | 44 (11.0%) |
+| State Plans: first citation after day 60 | 75 (15.2%) | 50 (10.7%) | 74 (16.7%) | 111 (23.8%) | 130 (27.2%) | 112 (28.1%) |
+
+Between FY2004 to FY2007 and FY2020 to FY2023, the share of all inspections with a first citation within 30 days fell from 32.8% to 6.5% for federal OSHA and from 30.7% to 11.1% for State Plans. The share with one after day 60 rose by less: from 14.3% to 22.0% for federal OSHA, where it was already 23.2% in FY2008 to FY2011, and from 15.2% to 27.2% for State Plans. So the median moved mainly because early first citations became rarer, and less because late ones became more common; the table does not test what caused either.
+
+**The twelve cuts.** Each one sets FY2020 to FY2023 against FY2004 to FY2007 for part of the cited inspections. The cuts were chosen after a first look at the wait, by one rule: every cited inspection; private employers only; the years without FY2020 and FY2021; and each recorded type of inspection and each state with 20 or more cited inspections in both periods. No other type or state has that many. State Plans have no row for private employers, because all their cited inspections in those two periods were at private employers.
+
+The range in brackets is a 95% range. Each period's waits are drawn again 10,000 times, at random and with repeats, and the two medians are compared each time. The SQL gives the medians and the changes; the ranges are made in Python only. A rise "holds" if its whole range is above zero.
+
+| Program | Cut | Cited inspections, first and recent | Median days, first and recent | Change in days | Holds |
+|---|---|---|---|---|---|
+| Federal OSHA | Every cited inspection | 77 and 82 | 30 and 63.5 | +33.5 (+17.5 to +67.0) | yes |
+| Federal OSHA | Private employers only | 77 and 75 | 30 and 68 | +38.0 (+23.0 to +76.0) | yes |
+| Federal OSHA | Without FY2020 and FY2021 | 77 and 58 | 30 and 64.5 | +34.5 (+18.0 to +69.5) | yes |
+| Federal OSHA | Complaint inspections | 50 and 42 | 24 and 64.5 | +40.5 (+20.0 to +93.0) | yes |
+| State Plans | Every cited inspection | 316 and 270 | 33 and 57 | +24.0 (+17.5 to +34.0) | yes |
+| State Plans | Without FY2020 and FY2021 | 316 and 121 | 33 and 55 | +22.0 (+15.0 to +32.5) | yes |
+| State Plans | Complaint inspections | 112 and 131 | 35 and 57 | +22.0 (+13.5 to +32.0) | yes |
+| State Plans | Referral inspections | 24 and 56 | 46 and 47.5 | +1.5 (-26.5 to +23.0) | no |
+| State Plans | Planned inspections | 144 and 48 | 25 and 41.5 | +16.5 (+7.0 to +56.5) | yes |
+| State Plans | California | 23 and 37 | 71 and 108 | +37.0 (-43.0 to +92.0) | no |
+| State Plans | Oregon | 58 and 43 | 25 and 59 | +34.0 (+25.0 to +50.0) | yes |
+| State Plans | Washington | 68 and 91 | 43 and 43 | +0.0 (-6.0 to +7.0) | no |
+
+The rise does not hold in three of the twelve, all of them State Plan cuts:
+- **Referral inspections:** +1.5 (-26.5 to +23.0).
+- **California:** +37.0 (-43.0 to +92.0). The first period has 23 cited inspections.
+- **Washington:** +0.0 (-6.0 to +7.0). The median is 43 days in both periods.
+
+These ranges draw inspections one by one, and so assume that inspections are independent; with whole offices (`reporting_id`) drawn again in their place, 10,000 times, the range for every cited inspection is wider and still above zero: +9.0 to +82.0 days for federal OSHA, against +17.5 to +67.0 one by one, and +12.0 to +43.5 for State Plans, against +17.5 to +34.0.
+
+**The fourteen ways of counting.** The list is [the one used for the share](#does-the-fall-hold-under-other-ways-of-counting), fixed earlier for that measure, with the same two comparisons. Way 0 is the table of medians above. Changes are in days against the first block of years, with the same 95% range. A block with fewer than 20 cited inspections shows its count and no change.
+
+| # | Way of counting | Federal OSHA, earlier | Federal OSHA, latest | State Plans, earlier | State Plans, latest |
+|---|---|---|---|---|---|
+| 0 | As published | +33.5 (+17.5 to +67.0) | +54.5 (+34.0 to +86.5) | +24.0 (+17.5 to +34.0) | +26.0 (+18.5 to +34.0) |
+| 1 | Without FY2020 and FY2021 | +34.5 (+18.0 to +69.5) | +54.5 (+34.0 to +86.5) | +22.0 (+15.0 to +32.5) | +26.0 (+18.5 to +34.0) |
+| 2 | Without Puerto Rico | +33.5 (+17.5 to +67.0) | +54.5 (+34.0 to +86.5) | +20.5 (+15.0 to +30.0) | +23.0 (+17.0 to +33.0) |
+| 3 | Counting No Inspection records | +33.5 (+17.5 to +67.0) | +54.5 (+34.0 to +86.5) | +24.0 (+17.5 to +34.0) | +26.0 (+18.5 to +34.0) |
+| 4a | 2-year blocks: FY2024 to FY2025 and FY2026, against FY2004 to FY2005 | +47.5 (+23.5 to +76.5) | no change shown (41 and 16 inspections) | +31.5 (+20.5 to +39.0) | +25.0 (+14.5 to +37.0) |
+| 4b | 3-year blocks: FY2022 to FY2024 and FY2025 to FY2026, against FY2004 to FY2006 | +40.0 (+26.0 to +64.0) | +57.0 (+23.0 to +100.0) | +25.0 (+17.0 to +35.0) | +26.0 (+19.0 to +36.0) |
+| 4c | 5-year blocks: FY2019 to FY2023 and FY2024 to FY2026, against FY2004 to FY2008 | +32.0 (+14.5 to +46.5) | +55.5 (+36.0 to +87.0) | +27.0 (+20.0 to +35.0) | +29.0 (+21.0 to +36.0) |
+| 4d | 6-year blocks: FY2016 to FY2021 and FY2022 to FY2026, against FY2004 to FY2009 | +24.5 (+0.5 to +42.0) | +46.5 (+32.0 to +67.0) | +23.0 (+15.5 to +28.0) | +29.0 (+23.0 to +35.0) |
+| 5a | Code 445120 alone | no change shown (18 and 22 inspections) | no change shown (18 and 21 inspections) | +24.0 (+5.5 to +35.0) | +24.0 (+10.0 to +43.0) |
+| 5b | Code 447110 alone | +28.5 (+4.5 to +42.0) | +58.0 (+33.0 to +101.0) | +25.5 (+17.0 to +38.0) | +26.5 (+16.0 to +36.5) |
+| 6a | Without truck stops and travel centers | +36.5 (+16.0 to +63.0) | +57.5 (+34.5 to +87.0) | +22.0 (+17.0 to +33.0) | +25.0 (+18.0 to +33.5) |
+| 6b | Without dollar stores and pharmacies | +30.5 (+7.5 to +48.0) | +54.0 (+34.0 to +85.0) | +24.0 (+17.0 to +34.0) | +26.0 (+18.0 to +34.0) |
+| 6c | Without warehouses, distribution centers and corporate offices | +33.5 (+17.5 to +67.0) | +54.5 (+34.0 to +86.5) | +24.0 (+17.0 to +33.5) | +25.0 (+18.5 to +34.0) |
+| 6d | Without all three groups of names | +33.0 (+6.5 to +46.5) | +56.0 (+34.0 to +81.0) | +22.0 (+16.0 to +32.5) | +24.0 (+17.0 to +33.0) |
+
+| | The rise holds in | Different sets of inspections |
+|---|---|---|
+| Federal OSHA, earlier | 13 of the 13 ways that show a change (not shown: 5a) | 11, and 10 among the ways that show a change |
+| Federal OSHA, latest | 12 of the 12 ways that show a change (not shown: 4a, 5a) | 10, and 8 among the ways that show a change |
+| State Plans, earlier | 14 of the 14 ways that show a change | 13 |
+| State Plans, latest | 14 of the 14 ways that show a change | 12 |
+
+- **They are not fourteen separate tests.** Some ways change nothing among the cited inspections of the years compared, so they compare the same waits as way 0. In the earlier comparison the fourteen ways make 11 different sets of inspections for federal OSHA and 13 for State Plans. In the latest they make 10 and 12. The different sets overlap as well.
+- **The result with six-year blocks is narrow.** For federal OSHA, earlier, the change is +24.5 (+0.5 to +42.0): the range starts half a day above zero.
+- **No adjustment is made** for making this many comparisons, here or in the twelve cuts.
+
+**Two more figures on the dashboard.**
+- **Near six months.** For federal OSHA, 44 first citations were issued 167 to 184 days after the opening, which is about six months, and 18 in the 18 days before that. For State Plans the counts are 65 and 43.
+- **Store-years.** A store-year is one private establishment in one year. Over FY2014 to FY2025 there were 1,781 store-years for each inspection of a private employer in the states federal OSHA covers, and 419 in the State Plan states. This is the stage 4 rate turned upside down.
+
+**What the wait does not say.**
+- It covers cited inspections only. An inspection that ended with no citation has no wait.
+- It does not say why the wait grew. No cause was tested.
+- FY2024 to FY2026 is provisional. More of its inspections may still be cited, and its median can change.
+- The two programs are not compared. Each figure is about one program's own change.
+- Store-years are a way to picture a rate, not a forecast. They do not say when a store will be inspected.
+- The federal six-month limit runs from the violation, not from the visit. The wait is counted from the visit, so it does not show how near a citation came to the limit.
+
 ### The checks behind the result
 
 - **Stage 3 passed in all eight years.** Computed federal inspections are within 1% of OSHA's published total for every fiscal year from FY2018 to FY2025. The largest difference is +234 inspections (+0.73%) in FY2018; the smallest is +1 in FY2024.
@@ -312,7 +409,7 @@ How the work was directed and checked is in [How it was built](how_it_was_built.
 **The periods and the comparisons.**
 - The pooled periods are mechanical four-year blocks counted from FY2004, fixed without regard to the result. The block length was set once, when the stage 6 script was written. The last block has three years. Blocks of two, three, five and six years were tried afterwards, as checks listed in advance, and are in the sensitivity table.
 - Eight differences are reported, each with its own 95% interval and with no adjustment for making several comparisons. Two of the intervals only just clear zero (federal FY2024 to FY2026 and State Plans FY2020 to FY2023, both against the first period), and neither of those two falls holds in every check.
-- The split by type of inspection adds eight more comparisons, the split by scope eight, the second measure eight and the two sensitivity tables 56 each, all with no adjustment.
+- The split by type of inspection adds eight more comparisons, the split by scope eight, the second measure eight and the two sensitivity tables 56 each, all with no adjustment. The wait for a first citation adds twelve cuts and another 56, also with none.
 
 **What the result measures.**
 - The share of inspections with a citation records how inspections ended. It is not a compliance rate for stores, and it depends on which stores are inspected and why. The check by type holds the recorded reason for the visit fixed; it does not make the inspected stores a sample of all stores.

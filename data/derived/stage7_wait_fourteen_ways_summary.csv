@@ -1,0 +1,5 @@
+program,comparison,ways_run,ways_with_a_change,ways_where_the_rise_holds,ways_with_too_few_inspections,different_sets_of_inspections,different_sets_with_a_change,ways_on_the_same_inspections_as_the_first
+federal,block before the last,14,13,13,5a,11,10,2 3 6c
+federal,last block,14,12,12,4a 5a,10,8,1 2 3 6c
+state_plan,block before the last,14,14,14,,13,13,3
+state_plan,last block,14,14,14,,12,12,1 3

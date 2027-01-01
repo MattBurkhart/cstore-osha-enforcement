@@ -17,7 +17,9 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import stage7_store_hours as stage7  # noqa: E402
 from pipeline import dol_api, reconcile, series, stats  # noqa: E402
 
 ROOT = dol_api.ROOT
@@ -536,6 +538,84 @@ def collect() -> list[tuple[str, str, str, str, str, str]]:
         script, "portal metadata, listed in docs/sources.md")
     add(s6c, "Reading of the scope split", "a caveat, not a second finding", "Judgment", "docs/results.md",
         "scope can be set by what the inspector finds, so it is partly a result of the inspection")
+
+    # --- Stage 7: the wait for a first citation, and the dashboard's other figures ---------
+    s7 = "Stage 7: how long the first citation takes"
+    script = "scripts/stage7_store_hours.py"
+
+    def change(row):
+        if not row["change_drawn"]:
+            return f"no change shown ({row['inspections_first']} and {row['inspections_recent']} inspections)"
+        return (f"{row['change_days']:+.1f} days ({row['range_low_days']:+.1f} to {row['range_high_days']:+.1f})"
+                f"; {'holds' if row['rise_holds'] else 'does not hold'}")
+
+    for _, row in table("stage7_wait_by_period.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['period']}"
+                f"{' (provisional)' if row['includes_provisional_year'] else ''}: median wait (cited inspections)",
+            f"{row['median_wait_days']:g} days ({row['cited_inspections']})", "Derived", script,
+            "stage7_wait_by_period.csv")
+    for _, row in table("stage7_wait_last_period.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['period']}: cited inspections opened on or after "
+                f"{row['too_recent_from']}; median wait without them (cited inspections)",
+            f"{row['too_recent']}; {row['median_wait_days_without_them']:g} days "
+            f"({row['cited_inspections_without_them']})", "Derived", script, "stage7_wait_last_period.csv")
+    early, late = f"within_{stage7.EARLY_DAYS}_days", f"after_day_{stage7.LATE_DAYS}"
+    for _, row in table("stage7_wait_by_length.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['period']}"
+                f"{' (provisional)' if row['includes_provisional_year'] else ''}: all inspections; first cited "
+                f"{early.replace('_', ' ')}; first cited {late.replace('_', ' ')}",
+            f"{row['inspections']}; {row[f'first_cited_{early}']} ({row[f'first_cited_{early}_pct']:.1f}%); "
+            f"{row[f'first_cited_{late}']} ({row[f'first_cited_{late}_pct']:.1f}%)", "Derived", script,
+            "stage7_wait_by_length.csv")
+    for _, row in table("stage7_wait_range_by_office.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, every cited inspection: 95% range of the change, {row['recent_period']} "
+                f"against {row['first_period']}, drawn by inspection; drawn by office (offices)",
+            f"{row['range_low_days']:+.1f} to {row['range_high_days']:+.1f} days; "
+            f"{row['range_by_office_low_days']:+.1f} to {row['range_by_office_high_days']:+.1f} days "
+            f"({row['offices']})", "Derived", script, "stage7_wait_range_by_office.csv")
+    for _, row in table("stage7_wait_cuts.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['cut']}: change in the median wait, {row['recent_period']} against "
+                f"{row['first_period']} (95% range)", change(row), "Derived", script, "stage7_wait_cuts.csv")
+    for _, row in table("stage7_wait_fourteen_ways.csv").iterrows():
+        add(s7, f"Way {row['check']}, {row['check_label']}: {LABEL[row['program']]}, {row['recent_block']} against "
+                f"{row['first_block']}", change(row), "Derived", script, "stage7_wait_fourteen_ways.csv")
+    for _, row in table("stage7_wait_fourteen_ways_summary.csv").iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['comparison']} against the first: ways in which the rise holds, of "
+                "those that show a change; different sets of inspections, and among the ways that show a change",
+            f"{row['ways_where_the_rise_holds']} of {row['ways_with_a_change']}; "
+            f"{row['different_sets_of_inspections']}, {row['different_sets_with_a_change']}", "Derived", script,
+            "stage7_wait_fourteen_ways_summary.csv")
+    windows = table("stage7_wait_near_six_months.csv")
+    early, late = (c for c in windows if c.startswith("first_citations_in_days_"))
+    for _, row in windows.iterrows():
+        add(s7, f"{LABEL[row['program']]}: first citations in days {' to '.join(late.split('_')[-3::2])} after the "
+                f"opening; in days {' to '.join(early.split('_')[-3::2])}; all cited inspections",
+            f"{row[late]}; {row[early]}; {row['cited_inspections']:,}", "Derived", script,
+            "stage7_wait_near_six_months.csv")
+    weekdays = table("stage7_weekday.csv")
+    for program in ("federal", "state_plan"):
+        part = weekdays[weekdays["program"] == program]
+        add(s7, f"{LABEL[program]}: inspections by weekday of opening",
+            "; ".join(f"{r['weekday']} {r['inspections']}" for _, r in part.iterrows()), "Derived", script,
+            "stage7_weekday.csv")
+    stores = table("stage7_store_years.csv")
+    for _, row in stores[stores["level"] == "program"].iterrows():
+        add(s7, f"{LABEL[row['program']]}, {row['years']}: store-years for each inspection of a private employer",
+            f"{row['store_years_per_inspection']:,} ({row['establishment_years']:,} / {row['inspections']:,})",
+            "Derived", script, "stage7_store_years.csv")
+    for program in ("federal", "state_plan"):
+        part = stores[(stores["level"] == "state") & (stores["program"] == program)]
+        add(s7, f"{LABEL[program]} states with {stats.MIN_CELL} or more inspections: store-years for each inspection",
+            "; ".join(f"{r['state']} {r['store_years_per_inspection']:,}" for _, r in part.iterrows()), "Derived",
+            script, "stage7_store_years.csv")
+    add(s7, "95% range on a change in the median wait", f"percentile bootstrap, {stage7.RESAMPLES:,} resamples",
+        "Derived", script, "the script's note; made in Python only")
+    add(s7, "The rule for the twelve cuts", "chosen after a first look at the wait", "Judgment", script,
+        "the script's note")
+    add(s7, "The fourteen ways of counting the wait", "the list fixed earlier for the share", "Judgment", script,
+        "scripts/stage6_sensitivity.py")
+    add(s7, "The wait keeps the inspections that the 210-day rule leaves out of a share", "kept", "Judgment", script,
+        "the medians without them are above")
     return rows
 
 

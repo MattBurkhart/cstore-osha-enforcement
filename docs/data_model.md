@@ -70,6 +70,7 @@ erDiagram
 | `fact_citation` | One row per citation on an inspection in the model. | 6,803 |
 | `fact_establishments` | One row per state and year with a BLS count: private establishments under the convenience-store codes. | 636 |
 | `inspections_in_share` | One row per inspection that counts toward a share, and whether it ended in a citation. | 3,581 |
+| `waits` | One row per cited inspection, recent ones included, and its wait in days. | 2,227 |
 
 `fact_inspection.program` is the office that ran the inspection. `dim_state.private_sector_program` is
 the program that covers private employers in the state. They differ for a few inspections: federal
@@ -97,7 +98,28 @@ Each result is written to `data/sql/` and compared with its published table.
 | [`37_citation_lag`](../sql/37_citation_lag.sql) | How many days pass between opening an inspection and its first citation? | federal OSHA: a median of 45 days, 100.0% within 210 days; State Plans: a median of 39 days, 99.8% within 210 days | `stage6_citation_lag.csv` |
 | [`38_reconciliation`](../sql/38_reconciliation.sql) | Does the federal count agree with the totals OSHA publishes? | 8 of 8 years within 1%; the largest difference is +0.73%, FY2018 | `stage3_reconciliation.csv` |
 | [`39_small_numbers`](../sql/39_small_numbers.sql) | Which shares would pass the stricter rule for small numbers that NCHS uses? | 42 of 58 cells would pass | one column of `stage6_citation_share_by_period.csv` and `stage6_citation_share_by_year.csv` |
+| [`40_near_six_months`](../sql/40_near_six_months.sql) | How many first citations come just before six months, and in the days before those? | federal OSHA: 44 in days 167 to 184, 18 in the days before; State Plans: 65 in days 167 to 184, 43 in the days before | `stage7_wait_near_six_months.csv` |
+| [`41_store_years_by_program`](../sql/41_store_years_by_program.sql) | How many store-years are there for each inspection, in the states of each program? | federal OSHA: 1,781 store-years for each inspection; State Plans: 419 store-years for each inspection | the rows by program of `stage7_store_years.csv` |
 | [`90_quality`](../sql/90_quality.sql) | Does anything in the data break the rules the tables rest on? | 14 checks; none found a row | none: it must find nothing |
+| [`91_quality_waits`](../sql/91_quality_waits.sql) | Does any wait break the rules its tables rest on? | 2 checks; none found a row | none: it must find nothing |
 
-**Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks and
-the second measure are in Python only.
+### The queries of the Store Hours dashboard
+
+The files in [`sql/store_hours/`](../sql/store_hours/) are the dashboard's queries, word for word. They
+return the numbers in the dashboard's own shape, so each is compared with the cells of its table that it
+gives. A test holds the hash of each file.
+
+| Query | Question | Result | Python table |
+|---|---|---|---|
+| [`0_clock`](../sql/store_hours/0_clock.sql) | On which day was each inspection opened? | 3,657 rows, one for each inspection | none: its rows are counted, and no result is written |
+| [`1_week`](../sql/store_hours/1_week.sql) | On which weekday do inspections open? | federal OSHA: most on a Thursday, 226; State Plans: most on a Tuesday, 628 | `stage7_weekday.csv` |
+| [`2_six_months`](../sql/store_hours/2_six_months.sql) | How long does the first citation take, and what is the longest wait? | federal OSHA: a median of 45 days, the longest 183; State Plans: a median of 39 days, the longest 260 | `stage6_citation_lag.csv` |
+| [`3_years`](../sql/store_hours/3_years.sql) | How has the median wait changed from period to period? | federal OSHA: 30 days in FY2004-FY2007, 63.5 in FY2020-FY2023; State Plans: 33 days in FY2004-FY2007, 57 in FY2020-FY2023 | `stage7_wait_by_period.csv` |
+| [`4_centuries`](../sql/store_hours/4_centuries.sql) | How many store-years are there for each inspection, in each state? | 25 states, from 52 (PR) to 3,322 (GA) | `stage7_store_years.csv` |
+| [`5_checks`](../sql/store_hours/5_checks.sql) | By how many days did the median wait change, for one cut? Run once for each line of `checks.csv`. | 12 changes, from +0.0 to +40.5 days | `stage7_wait_cuts.csv` |
+
+The SQL gives each change in the median wait. Its 95% range, and whether the change holds, are made in
+Python only, in `stage7_wait_cuts.csv`.
+
+**Not in the SQL.** The splits by type and by scope of inspection, the fourteen sensitivity checks, the
+second measure, and the ranges, the fourteen ways and the counts by length of the wait are in Python only.

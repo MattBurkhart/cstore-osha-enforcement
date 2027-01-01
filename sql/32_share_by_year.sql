@@ -6,7 +6,7 @@
 -- A year with fewer than 20 inspections shows its count and no share.
 
 WITH counts AS (
-    SELECT program, fiscal_year, count(*) AS n, count(*) FILTER (has_citation) AS k
+    SELECT program, fiscal_year, count(*) AS n, count(*) FILTER (WHERE has_citation) AS k
     FROM inspections_in_share
     GROUP BY ALL
 ),

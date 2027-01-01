@@ -522,7 +522,7 @@ def test_words_an_inspection_is_never_counted_as_a_violation():
     name of the portal's table, of a field, or of the old notebook's column."""
     allowed = re.compile(r"violation table|violation tables|`violation`|violation_count|"
                          r"inspection and violation|not a violation|inspections violations|"
-                         r"called a violation", re.IGNORECASE)
+                         r"called a violation|runs from the violation, not from the visit", re.IGNORECASE)
     for page in PAGES.values():
         for line in page.splitlines():
             if re.search(r"violation", line, re.IGNORECASE):

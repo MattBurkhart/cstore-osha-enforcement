@@ -20,6 +20,8 @@ The work was done in steps. At each stop the agent wrote a report with its open 
 
 Later, the main tables were rebuilt a second time in SQL. That work had its own brief and stops, and its rule was that no published number could change.
 
+The twelve cuts of [the wait for a first citation](results.md#how-long-the-first-citation-takes) were chosen after a first look at it, by one rule: each type of inspection and each state with 20 or more cited inspections in both periods, plus every cited inspection, private employers, and the years without FY2020 and FY2021. The fourteen ways of counting it were fixed earlier, for another measure.
+
 ## What the blind review overturned
 
 **The headline.** The approved one said that the share of inspections ending in a citation was lower "in both programs". The reviewer recomputed every number and found them right, and found the sentence wrong. For State Plans, the fall went away under each other way of counting that it tried.

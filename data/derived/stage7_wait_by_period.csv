@@ -1,0 +1,13 @@
+program,period,cited_inspections,median_wait_days,includes_provisional_year
+federal,FY2004-FY2007,77,30.0,False
+federal,FY2008-FY2011,83,33.0,False
+federal,FY2012-FY2015,103,37.0,False
+federal,FY2016-FY2019,88,50.0,False
+federal,FY2020-FY2023,82,63.5,False
+federal,FY2024-FY2026,66,84.5,True
+state_plan,FY2004-FY2007,316,33.0,False
+state_plan,FY2008-FY2011,328,24.0,False
+state_plan,FY2012-FY2015,308,30.0,False
+state_plan,FY2016-FY2019,278,49.0,False
+state_plan,FY2020-FY2023,270,57.0,False
+state_plan,FY2024-FY2026,228,59.0,True

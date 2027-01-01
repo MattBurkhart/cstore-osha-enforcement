@@ -21,14 +21,21 @@ The wide bands are the four-year periods. Read them first: a point is a single y
 
 | Skill | What was done | Where |
 |---|---|---|
-| SQL (DuckDB) | 11 published tables rebuilt from the raw files and compared cell by cell | [`sql/`](sql/), [each query and its result](docs/data_model.md#the-queries) |
+| SQL (DuckDB) | 13 published tables rebuilt from the raw files and compared cell by cell | [`sql/`](sql/), [each query and its result](docs/data_model.md#the-queries) |
 | Data modeling | A star: inspections, citations and establishments around state, year and standard, with declared keys | [`sql/20_model.sql`](sql/20_model.sql) |
 | Python (pandas, Matplotlib) | The first route to the same tables, and every chart | [`pipeline/`](pipeline/), [`scripts/`](scripts/) |
-| Data quality | 14 checks that must find nothing, each tested with a planted error | [`sql/90_quality.sql`](sql/90_quality.sql), [`tests/test_sql.py`](tests/test_sql.py) |
+| Data quality | 16 checks that must find nothing, each tested with a planted error | [`sql/90_quality.sql`](sql/90_quality.sql), [`sql/91_quality_waits.sql`](sql/91_quality_waits.sql), [`tests/`](tests/) |
 | Reconciliation | Federal inspections in all industries, within 1% of OSHA's published total in each of the 8 years compared | [`sql/38_reconciliation.sql`](sql/38_reconciliation.sql) |
 | Statistics | A 95% interval on each period's share and each difference, and the finding counted 14 ways | [`pipeline/stats.py`](pipeline/stats.py), [the checks](docs/results.md#does-the-fall-hold-under-other-ways-of-counting) |
+| Dashboard (Tableau) | "Store Hours": six SQL queries and what each one returns | [The dashboard](https://public.tableau.com/app/profile/matt.burkhart/viz/StoreHours/StoreHours), [its queries](sql/store_hours/) |
 
 An earlier version of this project counted supermarkets by mistake. [What was wrong with it](docs/results.md#4-what-changed-and-why) is written down.
+
+## The dashboard
+
+[**Store Hours**](https://public.tableau.com/app/profile/matt.burkhart/viz/StoreHours/StoreHours) shows six SQL queries and what each one returns. They are the files in [`sql/store_hours/`](sql/store_hours/), word for word, and `make sql` compares what they return with tables made in Python.
+
+One gives the median wait from the opening of an inspection to its first citation: 30 days in FY2004 to FY2007 and 63.5 in FY2020 to FY2023 for federal OSHA, 33 and 57 for State Plans. The rise does not hold for State Plan referrals, California or Washington. The wait covers cited inspections only, and it does not say why it grew. [Every cut, check and limit](docs/results.md#how-long-the-first-citation-takes).
 
 ## The finding in SQL
 
